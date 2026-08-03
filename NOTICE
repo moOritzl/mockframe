@@ -1,0 +1,20 @@
+NOTICE
+======
+
+Dieses Projekt ist nicht mit Apple Inc. verbunden, wird von Apple weder
+gesponsert noch unterstuetzt.
+
+"iPhone", "iPad" und "Apple" sind Marken von Apple Inc. Sie werden hier
+ausschliesslich beschreibend verwendet, um anzugeben, welches Geraet ein
+Renderergebnis darstellen soll.
+
+Dieses Repository enthaelt keine 3D-Modelle, Texturen, Icons oder sonstigen
+Assets Dritter. Die Gehaeusegeometrie wird zur Laufzeit aus numerischen
+Abmessungen erzeugt. Diese Abmessungen sind Sachangaben.
+
+Wer mit diesem Werkzeug erzeugte Bilder im App Store oder in Werbung
+verwendet, unterliegt zusaetzlich Apples eigenen Marketing- und
+Produktdarstellungsrichtlinien. Das ist nicht Sache dieses Projekts und
+diese Datei ist keine Rechtsberatung.
+
+Der Projektname enthaelt bewusst keine fremde Marke.

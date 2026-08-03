@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+
+# Virtuelle Umgebungen. Das Projekt wird ausschliesslich in einer venv
+# installiert, nie ins System- oder Anaconda-Python.
+.venv/
+venv/
+env/
+
+# IDE und Betriebssystem
+.idea/
+.vscode/
+.DS_Store
+
+# Gerenderte Ausgaben und Rohaufnahmen
+out/
+shots/
+
+# Environment Maps. Echte HDRIs sind gross und stammen von Poly Haven,
+# gehoeren also nicht ins Repo. examples/studio.npy ist 6 MB und mit
+# `python tools/make_synthetic_hdri.py examples/studio.npy` bitgleich
+# reproduzierbar, deshalb ebenfalls nicht eingecheckt.
+*.hdr
+*.exr
+*.npy
+
+# Beispielbilder bleiben klein und werden bewusst eingecheckt, damit ohne
+# eigenen Renderlauf sichtbar ist, was das Werkzeug liefert.
+!examples/*.png

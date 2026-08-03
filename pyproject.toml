@@ -1,0 +1,42 @@
+[project]
+name = "mockframe"
+version = "0.1.0"
+description = "Perspektivische Geraetemockups aus App-Screenshots, prozedural gerendert"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Moritz Lenhard" }]
+keywords = ["mockup", "renderer", "rasterizer", "screenshot", "ios"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics :: 3D Rendering",
+]
+dependencies = ["numpy>=1.24", "Pillow>=10.0", "scipy>=1.10"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+# Nur fuer echte .exr/.hdr Environment Maps. Ohne das laufen .npy und .png.
+hdr = ["imageio>=2.31"]
+
+[project.urls]
+Repository = "https://github.com/moOritzl/mockframe"
+
+[project.scripts]
+mockframe = "mockframe.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
