@@ -2,7 +2,7 @@
 
 Macht aus einem App-Screenshot ein perspektivisch gerendertes Gerätebild. Kein Browser, keine gekauften 3D-Modelle, keine GPU.
 
-<img src="examples/hero_light.png" width="420" alt="Gerendertes iPhone 16 Pro mit einem App-Screenshot auf dem Display, leicht nach links gedreht, vor hellem Verlauf">
+<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_light.png" width="420" alt="Gerendertes iPhone 16 Pro mit einem App-Screenshot auf dem Display, leicht nach links gedreht, vor hellem Verlauf">
 
 ```bash
 mockframe render heute.png --auto-device --bg light -o hero.png
@@ -22,7 +22,7 @@ Der naheliegende Weg wäre, ein iPhone-Modell zu kaufen und es zu rendern. Drei 
 
 **Gerätewahl.** Wenn die Geometrie aus Zahlen entsteht, ist ein neues Modell ein Tabelleneintrag. Bei importierten Meshes ist es eine neue Datei, ein neues Material und ein neuer Kalibrierungslauf.
 
-Was das kostet: der Rasterizer kann genau eine Klasse von Objekten, und Dinge, die ein fertiges Modell mitbringt, fehlen hier noch — Kamerabuckel, Antennenlinien, echte Glasrefraktion. Die Abwägung steht ausführlich in [PROJEKT.md](PROJEKT.md).
+Was das kostet: der Rasterizer kann genau eine Klasse von Objekten, und Dinge, die ein fertiges Modell mitbringt, fehlen hier noch — Kamerabuckel, Antennenlinien, echte Glasrefraktion. Die Abwägung steht ausführlich in [PROJEKT.md](https://github.com/moOritzl/mockframe/blob/main/PROJEKT.md).
 
 ## Architektur
 
@@ -50,7 +50,7 @@ graph TD
 
 Zwei Entscheidungen prägen den Rest. Die Glasebene wird bewusst **nicht** mitrasterisiert, sondern separat per Vier-Punkt-Perspektivwarp komponiert: sie ist planar, deshalb ist der Warp exakt und schärfer als eine Texturinterpolation über Dreiecke. Und die Normalen werden analytisch berechnet statt über Nachbarfacetten gemittelt — das ist der Grund, warum auf der schmalen Seitenschiene keine Facettenspuren auftreten.
 
-Der vollständige Ablauf eines Renderings, inklusive Abbruchzweig bei falschem Seitenverhältnis: [ARCHITECTURE.md](ARCHITECTURE.md).
+Der vollständige Ablauf eines Renderings, inklusive Abbruchzweig bei falschem Seitenverhältnis: [ARCHITECTURE.md](https://github.com/moOritzl/mockframe/blob/main/ARCHITECTURE.md).
 
 ## Benutzen
 
@@ -126,7 +126,7 @@ Die eingebaute Umgebung ist eine Formel aus Gaußkeulen. Sie ist sauber, aber gl
 
 | Analytische Studioumgebung | Synthetische HDRI |
 |---|---|
-| <img src="examples/hero_light.png" width="260" alt="Rendering mit analytischer Studioumgebung, helle Titanschiene"> | <img src="examples/hero_hdri.png" width="260" alt="Dasselbe Rendering mit synthetischer HDRI, dunklere Schiene mit hartem Lichtabriss"> |
+| <img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_light.png" width="260" alt="Rendering mit analytischer Studioumgebung, helle Titanschiene"> | <img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_hdri.png" width="260" alt="Dasselbe Rendering mit synthetischer HDRI, dunklere Schiene mit hartem Lichtabriss"> |
 | Standard, keine Datei nötig | `--hdri studio.npy` |
 
 Beide Bilder sind derselbe Aufruf, dasselbe Gerät, dasselbe Preset. Nur die Umgebung unterscheidet sich. Die synthetische Map ist nicht automatisch die schönere Wahl — sie hat einen dunklen Grundton mit einer einzelnen Softbox, was die Schiene kontrastreicher, aber auch härter macht. Sie existiert, um den Sampling-Pfad zu belegen:
@@ -162,10 +162,10 @@ Fünf Geräte, vier Kamerapresets, vier Hintergründe, analytische Studioumgebun
 
 Was fehlt: Kamerabuckel auf der Rückseite, Antennenlinien, Bodenreflexion, das Duo-Preset. Für das Duo braucht es zuerst den Kamerabuckel, weil dort ein Gerät angeschnitten sichtbar ist.
 
-Der Rasterizer ist eine Python-Schleife über Dreiecke. Vektorisierung über Kacheln oder Numba würde die Renderzeit spürbar drücken, ist aber Komfort und kommt deshalb nach der Bildqualität. Die begründete Reihenfolge steht in [PROJEKT.md](PROJEKT.md).
+Der Rasterizer ist eine Python-Schleife über Dreiecke. Vektorisierung über Kacheln oder Numba würde die Renderzeit spürbar drücken, ist aber Komfort und kommt deshalb nach der Bildqualität. Die begründete Reihenfolge steht in [PROJEKT.md](https://github.com/moOritzl/mockframe/blob/main/PROJEKT.md).
 
 ## Lizenz und Rechtliches
 
-MIT, siehe [LICENSE](LICENSE).
+MIT, siehe [LICENSE](https://github.com/moOritzl/mockframe/blob/main/LICENSE).
 
-[NOTICE](NOTICE) hält fest, was die Lizenz nicht abdeckt: das Projekt ist nicht mit Apple verbunden, das Repo enthält keine Assets Dritter, und für Bilder, die in den App Store gehen, gelten zusätzlich Apples eigene Marketingvorgaben.
+[NOTICE](https://github.com/moOritzl/mockframe/blob/main/NOTICE) hält fest, was die Lizenz nicht abdeckt: das Projekt ist nicht mit Apple verbunden, das Repo enthält keine Assets Dritter, und für Bilder, die in den App Store gehen, gelten zusätzlich Apples eigene Marketingvorgaben.
