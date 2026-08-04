@@ -43,6 +43,8 @@ def test_aspect_mismatch_exits_without_writing(shot, tmp_path):
 
     assert e.value.code != 0
     assert not out.exists()
+    assert not out.parent.exists(), \
+        "Abbruch hat ein leeres Verzeichnis hinterlassen"
 
 
 def test_hdri_synth_schreibt_npy(tmp_path):

@@ -1,8 +1,13 @@
 # Changelog
 
-## 0.1.0 (unveroeffentlicht)
+## 0.1.0
 
 Erster Stand. Prototyp aus der Chat-Session in Module zerlegt, Tests dazu.
+
+Verteilung ueber PyPI und ein Claude-Code-Plugin. Der Skill ruft
+`uvx mockframe`, im Projekt des Nutzers landet nur das gerenderte Bild.
+`mockframe hdri-synth` ersetzt `tools/make_synthetic_hdri.py`, weil unter
+uvx kein Repo auf der Platte liegt.
 
 Behobene Fehler aus dem Prototyp, alle vier im Bild sichtbar gewesen:
 

@@ -3,7 +3,7 @@
     mockframe render shot.png --device iphone-16-pro --preset hero-left -o hero.png
     mockframe render shot.png --auto-device --bg dark
     mockframe devices
-    mockframe capture --scheme Klar --screens today,history   (nur macOS)
+    mockframe capture --screens today,history   (nur macOS)
     mockframe hdri-synth studio.npy
 """
 import argparse
@@ -12,6 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 from . import devices as dev_table
@@ -31,8 +32,6 @@ def cmd_devices(args):
 
 
 def cmd_hdri_synth(args):
-    import numpy as np
-
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     np.save(out, hdri_synth.make())
@@ -63,10 +62,6 @@ def cmd_render(args):
                else HDRIEnvironment.from_image(p, yaw=args.hdri_yaw))
 
     out = Path(args.out or (Path(args.shot).stem + "_%s.png" % args.preset))
-    # Zielordner anlegen wie `capture` es tut. Ausgabepfade wie
-    # marketing/hero.png sind der Normalfall, wenn das Werkzeug aus einem
-    # fremden Projekt heraus aufgerufen wird.
-    out.parent.mkdir(parents=True, exist_ok=True)
     try:
         render(shot, out, device=device, preset=args.preset,
                size=(args.width, args.height), bg=args.bg, env=env,
