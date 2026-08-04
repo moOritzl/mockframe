@@ -17,11 +17,28 @@ def _text():
 
 
 def _abschnitt(text, ueberschrift):
-    """Inhalt zwischen einer ##-Ueberschrift und der naechsten."""
+    """Inhalt zwischen einer ##-Ueberschrift und der naechsten.
+
+    Kennt keine Code-Fences: eine mit `## ` beginnende Zeile innerhalb
+    eines ```-Blocks wuerde den Abschnitt vorzeitig beenden. Fuer diese
+    Datei unkritisch, beim Erweitern beachten.
+    """
     m = re.search(r"^## %s\n(.*?)(?=^## |\Z)" % re.escape(ueberschrift),
                   text, re.M | re.S)
     assert m, "Abschnitt '%s' fehlt in der SKILL.md" % ueberschrift
     return m.group(1)
+
+
+def _codezeilen(text):
+    """Nur Zeilen innerhalb von ```-Bloecken. Prosa ruft nichts auf."""
+    zeilen, drin = [], False
+    for z in text.splitlines():
+        if z.lstrip().startswith("```"):
+            drin = not drin
+            continue
+        if drin:
+            zeilen.append(z)
+    return zeilen
 
 
 def test_frontmatter_vollstaendig():
@@ -43,12 +60,12 @@ def test_keine_maschinenspezifischen_pfade():
 
 
 def test_jedes_preset_ist_dokumentiert():
-    text = _text()
+    abschnitt = _abschnitt(_text(), "Preset waehlen")
     fehlend = [k for k in list(PRESETS) + list(BACKGROUNDS)
-               if "`%s`" % k not in text]
+               if "`%s`" % k not in abschnitt]
     assert not fehlend, (
-        "Nicht in der SKILL.md dokumentiert: %s. Der Agent kann nur "
-        "anbieten, was dort steht." % fehlend)
+        "Nicht im Abschnitt 'Preset waehlen' dokumentiert: %s. Eine "
+        "Erwaehnung anderswo im Text erklaert dem Agenten nichts." % fehlend)
 
 
 def test_presetabschnitt_nennt_nichts_erfundenes():
@@ -58,16 +75,24 @@ def test_presetabschnitt_nennt_nichts_erfundenes():
                              _abschnitt(_text(), "Preset waehlen")))
     unbekannt = sorted(genannt - bekannt)
     assert not unbekannt, (
-        "In der SKILL.md genannt, aber im Code nicht vorhanden: %s"
+        "Im Abschnitt 'Preset waehlen' genannt, aber im Code nicht "
+        "vorhanden: %s. Der Abschnitt ist eine reine Vokabelliste; "
+        "Flags oder andere Begriffe in Backticks gehoeren woandershin."
         % unbekannt)
 
 
 def test_skill_ruft_ueber_uvx():
-    """Genau ein Aufrufweg. Ein nackter Aufruf waere ein zweiter."""
+    """Genau ein Aufrufweg. Ein nackter Aufruf waere ein zweiter.
+
+    Geprueft werden nur Codezeilen. In Prosa steht der Name des Werkzeugs
+    haeufig am Zeilenanfang, ohne dass dort etwas aufgerufen wird.
+    """
     text = _text()
     assert "uvx mockframe" in text
-    for zeile in text.splitlines():
-        nackt = re.match(r"^\s*mockframe ", zeile)
-        assert not nackt, (
-            "Aufruf ohne uvx in der SKILL.md: %r. Auf fremden Rechnern "
-            "liegt mockframe nicht im PATH." % zeile.strip())
+    for zeile in _codezeilen(text):
+        for treffer in re.finditer(r"\bmockframe\b", zeile):
+            davor = zeile[:treffer.start()].rstrip()
+            assert davor.endswith("uvx"), (
+                "Aufruf ohne uvx in einer Codezeile der SKILL.md: %r. Auf "
+                "fremden Rechnern liegt mockframe nicht im PATH."
+                % zeile.strip())
