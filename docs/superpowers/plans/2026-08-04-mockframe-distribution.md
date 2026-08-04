@@ -316,7 +316,7 @@ def test_skill_ruft_ueber_uvx():
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `.venv/bin/pytest tests/test_plugin.py -v`
-Expected: alle sechs FAIL mit `FileNotFoundError` auf `skills/mockframe/SKILL.md`
+Expected: alle fuenf FAIL mit `FileNotFoundError` auf `skills/mockframe/SKILL.md`
 
 - [ ] **Step 3: Commit**
 
@@ -450,7 +450,7 @@ werden.
 - [ ] **Step 4: Run tests to verify they pass**
 
 Run: `.venv/bin/pytest tests/test_plugin.py -v`
-Expected: PASS, 6 passed
+Expected: PASS, 5 passed
 
 - [ ] **Step 5: Länge gegen die alte Fassung prüfen**
 
@@ -543,7 +543,7 @@ automatisch. Die Version zählt **unabhängig** von der Paketversion in
 - [ ] **Step 4: Run tests to verify they pass**
 
 Run: `.venv/bin/pytest tests/test_plugin.py -v`
-Expected: PASS, 7 passed
+Expected: PASS, 6 passed
 
 - [ ] **Step 5: Commit**
 
