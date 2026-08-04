@@ -11,9 +11,9 @@ deterministisch, das Ergebnis reproduzierbar.
 
 ## Ablauf
 
-1. Screenshot-Pfad besorgen. Jeder PNG-Pfad funktioniert. Liegt keiner vor und
-   der Nutzer ist auf macOS mit Xcode und laufendem Simulator, `capture`
-   anbieten.
+1. Screenshot-Pfad besorgen. PNG ist der Normalfall, JPEG geht genauso. Liegt
+   keiner vor und der Nutzer ist auf macOS mit Xcode und laufendem Simulator,
+   `capture` anbieten.
 2. `uvx mockframe render <shot> --auto-device` aufrufen. `--auto-device`
    leitet das Geraet aus der Aufloesung ab und ist fast immer richtig.
 3. Ausgabepfad zurueckmelden.
@@ -30,8 +30,9 @@ Projekt des Nutzers, und uvx legt dort sonst nichts ab.
 ## Erster Aufruf
 
 uvx laedt mockframe beim ersten Mal aus PyPI, mit numpy, Pillow und scipy
-zusammen rund 60 MB. Das dauert zehn bis dreissig Sekunden und ist danach
-gecached. Sag es vorher an, sonst wirkt der Aufruf wie ein Haenger.
+zusammen 30 bis 60 MB je nach Plattform. Das dauert zehn bis dreissig Sekunden
+und ist danach gecached. Sag es vorher an, sonst wirkt der Aufruf wie ein
+Haenger.
 
 Fehlt uv, nenne dem Nutzer den Befehl und hoere auf. Installiere es nicht
 selbst: auf macOS `brew install uv`, sonst die Anleitung auf docs.astral.sh/uv.
