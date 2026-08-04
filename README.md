@@ -10,7 +10,7 @@ mockframe render heute.png --auto-device --bg light -o hero.png
 
 Das Gehäuse entsteht prozedural aus Millimeterangaben und wird mit einem eigenen Software-Rasterizer schattiert. Ein neues Gerät ist deshalb ein Tabelleneintrag, keine Asset-Datei.
 
-Version 0.1, 21 Tests grün. Ein Bild in 1400 x 1750 braucht auf einem Apple-Silicon-Mac rund drei bis vier Sekunden.
+Version 0.1, 33 Tests grün. Ein Bild in 1400 x 1750 braucht auf einem Apple-Silicon-Mac rund drei bis vier Sekunden.
 
 ## Warum kein fertiges 3D-Modell
 
@@ -52,11 +52,35 @@ Zwei Entscheidungen prägen den Rest. Die Glasebene wird bewusst **nicht** mitra
 
 Der vollständige Ablauf eines Renderings, inklusive Abbruchzweig bei falschem Seitenverhältnis: [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Installation
+## Benutzen
 
-Python 3.11 oder neuer. Das Unterkommando `capture` braucht zusätzlich macOS mit Xcode, alles andere läuft plattformunabhängig.
+Mit Claude Code — einmalig, danach genügt „mach mir ein Hero-Bild":
 
-Alles landet in einer venv im Projektordner, nichts im System-Python.
+```bash
+/plugin marketplace add moOritzl/claude-plugins
+```
+
+```bash
+/plugin install mockframe@moritzlenhard
+```
+
+Ohne Claude Code, oder mit einem anderen Agenten:
+
+```bash
+uvx mockframe render shot.png --auto-device -o hero.png
+```
+
+`uvx` lädt das Paket beim ersten Aufruf und legt im Projekt nichts ab. Ohne uv:
+`brew install uv` auf macOS, sonst die [Anleitung von
+Astral](https://docs.astral.sh/uv/getting-started/installation/).
+
+Das Unterkommando `capture` braucht zusätzlich macOS mit Xcode, alles andere
+läuft plattformunabhängig.
+
+## Entwicklung
+
+Python 3.11 oder neuer. Alles landet in einer venv im Projektordner, nichts im
+System-Python.
 
 ```bash
 python3 -m venv .venv
@@ -64,9 +88,12 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-`-e` installiert editierbar, Änderungen an `src/mockframe/` wirken sofort. `[dev]` zieht pytest mit; ohne den Zusatz kommen nur die Laufzeitabhängigkeiten numpy, Pillow und scipy.
+`-e` installiert editierbar, Änderungen an `src/mockframe/` wirken sofort.
+`[dev]` zieht pytest mit; ohne den Zusatz kommen nur die
+Laufzeitabhängigkeiten numpy, Pillow und scipy.
 
-Alle Beispiele unten setzen die aktivierte venv voraus. Ohne Aktivierung funktioniert genauso `.venv/bin/mockframe ...`.
+Der Skill ruft bewusst immer `uvx mockframe`, also die veröffentlichte
+Version. Beim Entwickeln deshalb `.venv/bin/mockframe ...` direkt aufrufen.
 
 ## Kommandos
 
@@ -74,6 +101,7 @@ Alle Beispiele unten setzen die aktivierte venv voraus. Ohne Aktivierung funktio
 mockframe devices                                  # Tabelle mit Quellenangabe
 mockframe render shot.png --device iphone-16-pro --preset hero-left
 mockframe render shot.png --auto-device --bg dark
+mockframe hdri-synth studio.npy                    # synthetische Environment-Map
 mockframe capture --screens today,history --render   # nur macOS
 ```
 
@@ -100,13 +128,15 @@ Die eingebaute Umgebung ist eine Formel aus Gaußkeulen. Sie ist sauber, aber gl
 Beide Bilder sind derselbe Aufruf, dasselbe Gerät, dasselbe Preset. Nur die Umgebung unterscheidet sich. Die synthetische Map ist nicht automatisch die schönere Wahl — sie hat einen dunklen Grundton mit einer einzelnen Softbox, was die Schiene kontrastreicher, aber auch härter macht. Sie existiert, um den Sampling-Pfad zu belegen:
 
 ```bash
-python tools/make_synthetic_hdri.py studio.npy
+mockframe hdri-synth studio.npy
 mockframe render shot.png --hdri studio.npy
 ```
 
 Für Produktbilder eine echte Studio-HDRI von Poly Haven nehmen, die stehen unter CC0. Für `.exr` oder `.hdr` zusätzlich `pip install -e ".[hdr]"`, die Datei selbst einlesen und an `HDRIEnvironment(array)` geben.
 
-Environment Maps sind nicht eingecheckt, `*.npy` ist ignoriert. Die synthetische ist 6 MB groß und aus dem Skript bitgleich reproduzierbar.
+Environment Maps sind nicht eingecheckt, `*.npy` ist ignoriert. Die
+synthetische ist 6 MB groß und aus dem Code bitgleich reproduzierbar; ein
+Test hält den Hash fest.
 
 ## Tests
 

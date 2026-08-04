@@ -121,7 +121,7 @@ Repo zunächst privat. Der erste Commit ist der laufende Prototyp plus der Konve
 src/mockframe/{devices,geometry,shading,raster,screen,scene,cli}.py
 tests/{test_convergence,test_devices,test_aspect}.py
 presets/*.toml
-skill/SKILL.md
+skills/mockframe/SKILL.md
 NOTICE
 ```
 

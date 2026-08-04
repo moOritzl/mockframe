@@ -9,7 +9,7 @@ Nebenwirkungen, kein Asset auf der Platte. Derselbe Aufruf ergibt dasselbe Bild.
 ```mermaid
 graph TD
     CLI["cli.py<br/><i>argparse, Fehlermeldungen</i>"]
-    SKILL["skill/SKILL.md<br/><i>duenner Wrapper, kein zweiter Codepfad</i>"]
+    SKILL["skills/mockframe/SKILL.md<br/><i>duenner Wrapper, kein zweiter Codepfad</i>"]
     SCENE["scene.py<br/><i>Komposition, PRESETS, BACKGROUNDS</i>"]
     DEV["devices.py<br/><i>Geraetetabelle, EDGE_PROFILE</i><br/>reine Daten"]
     GEO["geometry.py<br/><i>Mesh, analytische Normalen, Projektion</i>"]
