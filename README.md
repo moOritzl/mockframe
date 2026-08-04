@@ -10,7 +10,7 @@ mockframe render heute.png --auto-device --bg light -o hero.png
 
 Das Gehäuse entsteht prozedural aus Millimeterangaben und wird mit einem eigenen Software-Rasterizer schattiert. Ein neues Gerät ist deshalb ein Tabelleneintrag, keine Asset-Datei.
 
-Version 0.1, 33 Tests grün. Ein Bild in 1400 x 1750 braucht auf einem Apple-Silicon-Mac rund drei bis vier Sekunden.
+Version 0.1, 34 Tests grün. Ein Bild in 1400 x 1750 braucht auf einem Apple-Silicon-Mac rund drei bis vier Sekunden.
 
 ## Warum kein fertiges 3D-Modell
 
@@ -136,7 +136,7 @@ mockframe hdri-synth studio.npy
 mockframe render shot.png --hdri studio.npy
 ```
 
-Für Produktbilder eine echte Studio-HDRI von Poly Haven nehmen, die stehen unter CC0. Für `.exr` oder `.hdr` zusätzlich `pip install -e ".[hdr]"`, die Datei selbst einlesen und an `HDRIEnvironment(array)` geben.
+Für Produktbilder eine echte Studio-HDRI von Poly Haven nehmen, die stehen unter CC0. Für `.exr` oder `.hdr` zusätzlich `pip install -e ".[hdr]"`, die Datei selbst einlesen und an `HDRIEnvironment(array)` geben. Das ist der einzige Weg hier, der eine eigene Installation braucht statt `uvx` — er läuft nicht über die Kommandozeile, sondern im eigenen Python.
 
 Environment Maps sind nicht eingecheckt, `*.npy` ist ignoriert. Die
 synthetische ist 6 MB groß und aus dem Code bitgleich reproduzierbar; ein

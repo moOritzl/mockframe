@@ -5,6 +5,7 @@ per Definition nicht auf, weil lokal alles existiert. Deshalb Tests.
 """
 import json
 import re
+import tomllib
 from pathlib import Path
 
 from mockframe.scene import PRESETS, BACKGROUNDS
@@ -12,6 +13,7 @@ from mockframe.scene import PRESETS, BACKGROUNDS
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "mockframe" / "SKILL.md"
 PLUGIN = ROOT / ".claude-plugin" / "plugin.json"
+PYPROJECT = ROOT / "pyproject.toml"
 
 
 def _text():
@@ -78,8 +80,10 @@ def test_presetabschnitt_nennt_nichts_erfundenes():
     unbekannt = sorted(genannt - bekannt)
     assert not unbekannt, (
         "Im Abschnitt 'Preset waehlen' genannt, aber im Code nicht "
-        "vorhanden: %s. Der Abschnitt ist eine reine Vokabelliste; "
-        "Flags oder andere Begriffe in Backticks gehoeren woandershin."
+        "vorhanden: %s. Der Abschnitt ist eine reine Vokabelliste. "
+        "Kleingeschriebene Begriffe in Backticks liest dieser Test als "
+        "Preset- oder Hintergrundnamen; alles andere gehoert in einen "
+        "anderen Abschnitt. Flags mit fuehrendem Strich sind ausgenommen."
         % unbekannt)
 
 
@@ -125,3 +129,22 @@ def test_manifest_zeigt_auf_das_richtige_repo():
 
     assert d["homepage"] == erwartet
     assert d["repository"] == erwartet
+
+
+def test_paketname_und_kommando_passen_zum_skill():
+    """Ein umbenanntes Paket macht jedes `uvx mockframe` im Skill falsch.
+
+    Der Skill nennt das Kommando als Zeichenkette. Wird `[project] name` oder
+    der Eintrag in `[project.scripts]` geaendert, faellt das nirgends auf:
+    lokal laeuft weiter die editierbare Installation, und der Skill zeigt auf
+    ein Paket, das es unter dem Namen nicht mehr gibt.
+    """
+    pp = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))
+    name = pp["project"]["name"]
+
+    assert name == json.loads(PLUGIN.read_text(encoding="utf-8"))["name"], \
+        "Paketname und Plugin-Name laufen auseinander"
+    assert name in pp["project"]["scripts"], \
+        "Das Paket definiert kein Kommando mit seinem eigenen Namen"
+    assert "uvx %s" % name in _text(), \
+        "Die SKILL.md ruft ein anderes Kommando als das Paket bereitstellt"
