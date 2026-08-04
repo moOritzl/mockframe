@@ -101,10 +101,27 @@ def test_skill_ruft_ueber_uvx():
 
 
 def test_plugin_manifest_ist_vollstaendig():
+    """Die Plugin-Version zaehlt unabhaengig von der Version in pyproject.
+
+    Sie steigt, wenn sich der Text der SKILL.md aendert, nicht wenn das Paket
+    ein Release bekommt. Dass beide gerade 0.1.0 sind, ist Zufall.
+    """
     d = json.loads(PLUGIN.read_text(encoding="utf-8"))
 
     assert d["name"] == "mockframe"
+    # Dreiteilig ist Projektregel, keine Vorgabe von Claude Code: das laedt
+    # jede nichtleere Zeichenkette. Ein Suffix wie 0.1.0rc1 wuerde die
+    # Reihenfolge zweier Plugin-Versionen mehrdeutig machen.
     assert re.match(r"^\d+\.\d+\.\d+$", d["version"]), \
-        "Version muss dreiteilig sein, Claude Code cached danach"
+        "Version muss dreiteilig sein (Projektregel)"
     assert d["description"].strip()
     assert d["license"] == "MIT"
+
+
+def test_manifest_zeigt_auf_das_richtige_repo():
+    """Ein Tippfehler hier zerlegt jede Installation, ohne lokal aufzufallen."""
+    d = json.loads(PLUGIN.read_text(encoding="utf-8"))
+    erwartet = "https://github.com/moOritzl/mockframe"
+
+    assert d["homepage"] == erwartet
+    assert d["repository"] == erwartet
