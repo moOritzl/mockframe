@@ -458,11 +458,11 @@ Die SKILL.md wird bei jedem Treffer vollständig in den Kontext geladen. Die
 Spec setzt als Grenze: nicht länger als die bisherige Fassung.
 
 ```bash
-git show HEAD~1:skill/SKILL.md | wc -l && wc -l < skills/mockframe/SKILL.md
+wc -l < skills/mockframe/SKILL.md
 ```
 
-Expected: 97 für die alte, 89 für die neue Fassung. Ist die neue länger,
-kürzen statt durchwinken.
+Expected: 89. Die Fassung vor diesem Umbau hatte 97 Zeilen, das ist die
+Obergrenze. Wird sie überschritten, kürzen statt durchwinken.
 
 - [ ] **Step 6: Leeres Verzeichnis prüfen und committen**
 
