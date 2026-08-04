@@ -3,6 +3,7 @@
 Der Skill wird auf fremden Rechnern ausgefuehrt. Fehler darin fallen lokal
 per Definition nicht auf, weil lokal alles existiert. Deshalb Tests.
 """
+import json
 import re
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from mockframe.scene import PRESETS, BACKGROUNDS
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "mockframe" / "SKILL.md"
+PLUGIN = ROOT / ".claude-plugin" / "plugin.json"
 
 
 def _text():
@@ -96,3 +98,13 @@ def test_skill_ruft_ueber_uvx():
                 "Aufruf ohne uvx in einer Codezeile der SKILL.md: %r. Auf "
                 "fremden Rechnern liegt mockframe nicht im PATH."
                 % zeile.strip())
+
+
+def test_plugin_manifest_ist_vollstaendig():
+    d = json.loads(PLUGIN.read_text(encoding="utf-8"))
+
+    assert d["name"] == "mockframe"
+    assert re.match(r"^\d+\.\d+\.\d+$", d["version"]), \
+        "Version muss dreiteilig sein, Claude Code cached danach"
+    assert d["description"].strip()
+    assert d["license"] == "MIT"
