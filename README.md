@@ -97,6 +97,10 @@ Version. Beim Entwickeln deshalb `.venv/bin/mockframe ...` direkt aufrufen.
 
 ## Kommandos
 
+`mockframe` steht hier und im Rest der Datei für den Aufruf, den du oben
+gewählt hast: `uvx mockframe` ohne Installation, `.venv/bin/mockframe` aus dem
+Projektordner, oder das blanke `mockframe` bei aktivierter venv.
+
 ```bash
 mockframe devices                                  # Tabelle mit Quellenangabe
 mockframe render shot.png --device iphone-16-pro --preset hero-left
