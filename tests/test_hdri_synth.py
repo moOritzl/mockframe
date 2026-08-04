@@ -11,6 +11,10 @@ from mockframe import hdri_synth
 
 # Referenz aus tools/make_synthetic_hdri.py vor dem Umzug, ermittelt mit
 # hashlib.sha256(make().tobytes()).hexdigest()
+#
+# Haengt an np.exp, das NumPy nicht bitstabil ueber CPU-Architekturen oder
+# Versionen zusichert. pyproject.toml pinnt nur numpy>=1.24. Schlaegt dieser
+# Test auf anderer Hardware fehl, ist das der erste Verdacht, nicht ein Bug.
 REFERENZ = "a6d54386356f237942cea4df4ba24fcd4a73a84efbb8ed274469cbdfa75c6c19"
 
 
