@@ -1,5 +1,5 @@
 ---
-name: device-mockframe
+name: mockframe
 description: Rendert aus einem App-Screenshot ein perspektivisches Geraetemockup als Produktbild. Nutze diesen Skill, wenn jemand ein Hero-Bild, Produktbild, Mockup oder Store-Bild fuer eine iOS-App will, einen Screenshot "in ein iPhone" setzen moechte, nach App-Screenshots im Geraeterahmen fragt, oder Screens direkt aus dem iOS-Simulator aufnehmen und rendern lassen will. NICHT fuer App-Store-Slides mit Headline und Farbverlauf, dafuer gibt es fertige Werkzeuge, und NICHT fuer allgemeines 3D-Rendering.
 ---
 
@@ -11,28 +11,30 @@ deterministisch, das Ergebnis reproduzierbar.
 
 ## Ablauf
 
-1. Screenshot-Pfad besorgen. Liegt keiner vor und der Nutzer ist auf macOS mit
-   laufendem Simulator, `mockframe capture` anbieten.
-2. `mockframe render <shot> --auto-device` aufrufen. `--auto-device` leitet das
-   Geraet aus der Aufloesung ab und ist fast immer richtig.
+1. Screenshot-Pfad besorgen. Jeder PNG-Pfad funktioniert. Liegt keiner vor und
+   der Nutzer ist auf macOS mit Xcode und laufendem Simulator, `capture`
+   anbieten.
+2. `uvx mockframe render <shot> --auto-device` aufrufen. `--auto-device`
+   leitet das Geraet aus der Aufloesung ab und ist fast immer richtig.
 3. Ausgabepfad zurueckmelden.
 
 ```bash
-.venv/bin/mockframe devices
-.venv/bin/mockframe render shot.png --auto-device --preset hero-left --bg light -o hero.png
-.venv/bin/mockframe capture --screens today,history --render
+uvx mockframe devices
+uvx mockframe render shot.png --auto-device --preset hero-left --bg light -o hero.png
+uvx mockframe capture --screens today,history --render
 ```
 
-Das Werkzeug liegt in einer venv im Projektordner, nicht im System-Python.
-Fehlt `.venv/`, einmalig anlegen:
+Ausgabepfade sind relativ zum aktuellen Arbeitsverzeichnis. Das Bild landet im
+Projekt des Nutzers, und uvx legt dort sonst nichts ab.
 
-```bash
-python3 -m venv .venv && .venv/bin/pip install -e .
-```
+## Erster Aufruf
 
-Ist die venv aktiviert, reicht `mockframe ...`. Ohne Installation funktioniert
-auch `PYTHONPATH=src python3 -m mockframe.cli ...`, sofern numpy, Pillow und
-scipy im benutzten Interpreter liegen.
+uvx laedt mockframe beim ersten Mal aus PyPI, mit numpy, Pillow und scipy
+zusammen rund 60 MB. Das dauert zehn bis dreissig Sekunden und ist danach
+gecached. Sag es vorher an, sonst wirkt der Aufruf wie ein Haenger.
+
+Fehlt uv, nenne dem Nutzer den Befehl und hoere auf. Installiere es nicht
+selbst: auf macOS `brew install uv`, sonst die Anleitung auf docs.astral.sh/uv.
 
 ## Preset waehlen
 
@@ -64,7 +66,14 @@ aber die Reflexion auf der Metallschiene wirkt glatt. Liegt eine Equirect-Map
 im Projekt, mit `--hdri pfad.npy` nehmen, das sieht deutlich besser aus.
 
 Ist keine da und der Nutzer will bessere Qualitaet: auf Poly Haven hinweisen
-(CC0) und `tools/make_synthetic_hdri.py` als Zwischenloesung nennen.
+(CC0). Als Zwischenloesung erzeugt das Werkzeug selbst eine synthetische Map:
+
+```bash
+uvx mockframe hdri-synth studio.npy
+```
+
+Sag dazu, dass die synthetische Map die Schiene kontrastreicher, aber auch
+haerter macht. Sie ist nicht automatisch die schoenere Wahl.
 
 ## Mehrere Screens
 
