@@ -2,7 +2,7 @@
 
 Turns an app screenshot into a perspective-rendered device image. No browser, no purchased 3D models, no GPU.
 
-<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_light.png" width="420" alt="Rendered iPhone 16 Pro turned slightly left against a light gradient, its screen showing a deep blue placeholder design with MOCK FRAME set in large yellow type">
+<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_light.png" width="340" alt="Rendered iPhone 16 Pro turned slightly left against a light gradient, its screen showing a deep blue placeholder design with MOCK FRAME set in large yellow type">
 
 ```bash
 uvx mockframe render today.png --auto-device --bg light -o hero.png
@@ -10,7 +10,7 @@ uvx mockframe render today.png --auto-device --bg light -o hero.png
 
 The housing is generated procedurally from millimetre specs and shaded with a software rasteriser written for the job. Adding a device is therefore a table entry, not an asset file.
 
-Version 0.2, 49 tests passing. A 1400 x 1750 image takes about three to four seconds on an Apple Silicon Mac.
+Version 0.2.1, 58 tests passing. The default 1400 x 2415 image takes about four to five seconds on an Apple Silicon Mac.
 
 ## Why not just buy a 3D model
 
@@ -105,23 +105,31 @@ mockframe capture --screens today,history --render   # macOS only
 
 ## Close-ups
 
-<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/zoom_top.png" width="640" alt="Close-up of the top of a rendered iPhone against a light gradient, showing the status bar at 9:41, small-caps labels and the start of MOCK FRAME in large yellow type on deep blue, with the polished titanium rail running down the left edge">
+<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/zoom_top.png" width="480" alt="Close-up of the upper half of a rendered iPhone against a light gradient, showing the status bar at 9:41, the dynamic island, small-caps labels reading PROCEDURAL and NO 3D MODELS, the full MOCK FRAME headline in large yellow type on deep blue and the paragraph below it, with the polished titanium rail running down the left edge">
 
 ```bash
 uvx mockframe render today.png --auto-device --zoom top -o header.png
 ```
 
-`--zoom top` and `--zoom bottom` frame one end of the device — a navigation bar, a tab bar, a primary action. The crop sets the aspect ratio, so the output is a wide banner rather than the usual portrait image, and `--width` sets its resolution.
+`--zoom top` and `--zoom bottom` frame one half of the device — a navigation bar, a tab bar, a primary action. Half each, so the screen content is still readable; the two tile the device exactly. The crop sets the aspect ratio, so the output is roughly square rather than the usual portrait image, and `--width` sets its resolution.
 
 This is a camera change, not a crop of a finished render: the focal length scales and the principal point shifts, so the perspective and the reflections on the rail stay correct and the full output resolution is used.
 
-`--crop x0,y0,x1,y1` takes a custom rect as fractions of the device. The two axes are measured differently, which matters: `y` selects a band off the whole device, and `x` is measured against the device's width *within that band*. Under yaw and roll the top of the phone does not sit at the horizontal middle of the whole device, so measuring against the full outline would leave dead space on one side. Values outside `0..1` add air around the phone.
+`--crop x0,y0,x1,y1` takes a custom rect as fractions of the device. The two axes are measured differently, which matters: `y` selects a band off the whole device, and `x` is measured against the device's width *within that band*. Under yaw and roll the top of the phone does not sit at the horizontal middle of the whole device, so measuring against the full outline would leave dead space on one side.
 
-A tighter crop magnifies the screenshot. Both named zooms stay at native sharpness, but past roughly 2x there is no more detail in the source — lower `--width` to get it back, since half the width is half the magnification for the same framing.
+Values outside `0..1` add air around the phone rather than cutting into the housing, which is what lets a rect frame the *whole* device with a controlled margin. That is how the default framing is defined — `(-0.16, -0.08, 1.16, 1.08)` — and there is no separate code path for it: every render is a crop rect, and a rect symmetric about the device centres it by construction.
+
+A tighter crop magnifies the screenshot. The named zooms never upscale it, but past roughly 2x there is no more detail in the source — lower `--width` to get it back, since half the width is half the magnification for the same framing.
 
 There is no corner preset on purpose. A corner shot shows the chassis and almost none of the app, and this tool exists to present a screenshot.
 
 ## Transparency
+
+<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_transparent.png" width="340" alt="The same rendered iPhone as a cutout on a transparent background, its soft contact shadow falling down and to the right with no background panel behind it">
+
+```bash
+uvx mockframe render today.png --auto-device --bg none -o cutout.png
+```
 
 `--bg none` writes an RGBA PNG with the contact shadow kept in the alpha channel, so the cutout sits on whatever it is composited onto instead of floating above it. It needs a PNG output; the run aborts on a JPEG rather than silently filling the transparency with black.
 
@@ -163,10 +171,13 @@ With a booted iPhone simulator, the whole set rebuilds:
 ```bash
 tools/mockscreen/capture.sh examples/app-screen.png
 mockframe hdri-synth examples/studio.npy
-mockframe render examples/app-screen.png --device iphone-16-pro --bg light -o examples/hero_light.png
-mockframe render examples/app-screen.png --device iphone-16-pro --bg light --hdri examples/studio.npy -o examples/hero_hdri.png
-mockframe render examples/app-screen.png --device iphone-16-pro --zoom top --bg light -o examples/zoom_top.png
+mockframe render examples/app-screen.png --device iphone-16-pro --bg light --width 900 -o examples/hero_light.png
+mockframe render examples/app-screen.png --device iphone-16-pro --bg light --hdri examples/studio.npy --width 900 -o examples/hero_hdri.png
+mockframe render examples/app-screen.png --device iphone-16-pro --bg none --width 900 -o examples/hero_transparent.png
+mockframe render examples/app-screen.png --device iphone-16-pro --zoom top --bg light --width 900 -o examples/zoom_top.png
 ```
+
+`--width 900` only for the checked-in examples, not because the default is wrong: at 340 px in this README a default 1400 px render is four times the pixels anyone sees, and the repo carries them forever.
 
 The environment map is regenerated rather than checked in, because `*.npy` is ignored and it is 6 MB.
 

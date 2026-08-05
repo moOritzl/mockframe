@@ -133,7 +133,53 @@ def test_full_render_centres_the_device(preset, shot):
         "%s off-centre vertically: %d vs %d" % (preset, top, bottom)
 
 
-def test_ppm_is_untouched_at_zoom_one_and_capped_past_native():
+@pytest.mark.parametrize("preset", sorted(PRESETS))
+def test_default_framing_is_tight_and_keeps_the_shadow_inside(preset, shot):
+    """The default is a crop rect, and the point of it is the margin.
+
+    Centring alone does not catch a loose frame: the 0.2.0 default centred the
+    device perfectly and still filled only 49% of the width, the rest gradient.
+    So assert the fill, which is what actually changed.
+
+    The same margin has to hold the shadow. It is blurred by 34*z and offset by
+    up to 30*z, while the margin is 0.16 of the device width times z, so the
+    ratio is fixed and this holds at any width — but it holds by about three
+    blur radii, not by miles, hence the test.
+    """
+    img = render(Image.open(shot), None, device="iphone-16-pro", preset=preset,
+                 bg="none", ss=1, n=192)
+
+    a = np.array(img.getchannel("A"))
+    H, W = a.shape
+    ys, xs = np.where(a > 250)
+    fill_w = (xs.max() - xs.min()) / W
+    fill_h = (ys.max() - ys.min()) / H
+
+    assert fill_w > 0.70 and fill_h > 0.80, \
+        "%s frames loosely: device fills %.0f%% x %.0f%% of the canvas" \
+        % (preset, fill_w * 100, fill_h * 100)
+
+    edge = max(a[0].max(), a[-1].max(), a[:, 0].max(), a[:, -1].max())
+    # Not == 0: `flat` puts the widest device in the narrowest margin and leaves
+    # 1/255 on the border. Invisible, and far from the hard grey edge that a
+    # genuinely clipped shadow draws.
+    assert edge <= 2, \
+        "%s clips the shadow at the frame edge (border alpha %d)" % (preset, edge)
+
+
+def test_the_named_zooms_tile_the_device():
+    """Two halves that meet, not two bands with a gap. Pinned because they are
+    edited by hand and drifting apart is invisible in a single render."""
+    top, bottom = ZOOMS["top"], ZOOMS["bottom"]
+
+    assert top[3] == bottom[1], "top and bottom leave a gap or overlap"
+    assert (top[0], top[2]) == (bottom[0], bottom[2]), \
+        "top and bottom carry different side air"
+    assert top[1] == pytest.approx(-(bottom[3] - 1.0)), \
+        "the air past the outer end differs between top and bottom"
+
+
+def test_ppm_follows_the_zoom_and_is_capped_at_native():
     dev = dev_table.get("iphone-16-pro")
     native = dev["screen"][0] / (dev["w"] - 2 * dev["bezel"])
 
@@ -184,7 +230,7 @@ def test_shadow_padding_only_happens_when_the_device_leaves_the_frame(shot):
     scene.rasterise = lambda Vp, N, F, size, *a, **k: (
         seen.append(size), real(Vp, N, F, size, *a, **k))[1]
     try:
-        render(Image.open(shot), None, device="iphone-16-pro", ss=1, n=192)
+        img = render(Image.open(shot), None, device="iphone-16-pro", ss=1, n=192)
         full = seen[-1]
         render(Image.open(shot), None, device="iphone-16-pro",
                zoom="top", size=(600, None), ss=1, n=192)
@@ -192,5 +238,7 @@ def test_shadow_padding_only_happens_when_the_device_leaves_the_frame(shot):
     finally:
         scene.rasterise = real
 
-    assert full == (1400, 1750), "padded a frame that contains the whole device"
+    # Against the rendered size rather than a literal: the default framing is a
+    # crop rect now, so the height follows the preset and the device.
+    assert full == img.size, "padded a frame that contains the whole device"
     assert zoomed[0] > 600, "did not pad a frame the device overflows"

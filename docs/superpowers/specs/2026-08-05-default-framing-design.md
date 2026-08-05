@@ -82,7 +82,9 @@ Two properties were checked because a tighter frame could plausibly have broken
 them:
 
 - **The shadow does not clip.** With `--bg none` the maximum alpha on the border
-  ring of the default render is 0. The shadow falls off inside the margin.
+  ring of the default render is 0 at the three angled presets and 1 at `flat`,
+  which puts the widest silhouette in the narrowest margin. The shadow falls off
+  inside the margin, by roughly three blur radii.
 - **The padding path stays free.** The device is fully inside the frame at the
   default rect, so `over <= 0`, `m == 0`, and the rasterised canvas is the
   output size. Padding still costs nothing at the default framing.
@@ -121,8 +123,9 @@ New:
   still be perfectly centred.
 - **`top` and `bottom` tile the device.** `ZOOMS["top"][3] == ZOOMS["bottom"][1]`
   and the side air matches, so the pair cannot drift apart under later edits.
-- **The default framing does not clip the shadow.** Border alpha is 0 at
-  `--bg none`.
+- **The default framing does not clip the shadow.** Border alpha stays at or
+  below 2/255 at `--bg none`, against the hard grey edge a clipped shadow draws.
+  Shares a render with the dead-space check, since both measure the margin.
 
 ## Documentation
 

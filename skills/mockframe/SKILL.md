@@ -55,22 +55,27 @@ transparency with black.
 
 ## Close-ups
 
-`--zoom top` frames the top of the device, `--zoom bottom` the bottom. Use them
-when the point is a specific part of the screen: `top` for a navigation bar, a
-header or a status area, `bottom` for a tab bar or a primary action.
+`--zoom top` frames the upper half of the device, `--zoom bottom` the lower
+half. Use them when the point is a specific part of the screen: `top` for a
+navigation bar, a header or a status area, `bottom` for a tab bar or a primary
+action. Half each, so the screen content stays readable rather than being cut
+off after a line or two.
 
 ```bash
 uvx mockframe render shot.png --auto-device --zoom top -o header.png
 ```
 
-The height follows from the crop, so the result is a wide image rather than the
-usual portrait one. That is what makes it useful as a banner.
+The height follows from the crop, so the result is roughly square rather than
+the usual portrait one. For a wide banner, pass a shallower `--crop` or an
+explicit `--height`, which grows the rect instead of squashing the image.
 
-Both named zooms stay sharp at the default width. `--crop x0,y0,x1,y1` takes a
-custom rect as fractions of the device, where values outside 0..1 add air
-around it — but a tighter crop magnifies the screenshot, and past roughly 2x
-there is no more detail in the source to show. If a crop looks soft, lower
-`--width`: half the width is half the magnification for the same framing.
+Both named zooms stay sharp at the default width — no upscaling of the
+screenshot. `--crop x0,y0,x1,y1` takes a custom rect as fractions of the device,
+where values outside 0..1 add air around it instead of cutting into the housing.
+That is also how the built-in framings are defined. A tighter crop magnifies the
+screenshot, and past roughly 2x there is no more detail in the source to show.
+If a crop looks soft, lower `--width`: half the width is half the magnification
+for the same framing.
 
 There is deliberately no preset for a dramatic corner shot. It shows the
 chassis and almost none of the app, and this tool is for presenting a

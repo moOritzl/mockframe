@@ -42,9 +42,8 @@ flowchart TD
 
     D --> E["build_chassis<br/>EDGE_PROFILE via PCHIP onto 40 stations,<br/>768 ring points each, normals analytic"]
     E --> F["project<br/>pinhole camera, image y mirrored"]
-    F --> Z{"--zoom / --crop?"}
-    Z -->|no| PAD
-    Z -->|yes| CC["crop_camera<br/>y selects a band, x measured within it,<br/>focal *= z, principal point shifts"]
+    F --> Z["crop rect<br/>DEFAULT_CROP, ZOOMS[name] or --crop"]
+    Z --> CC["crop_camera<br/>y selects a band, x measured within it,<br/>focal *= z, principal point shifts"]
     CC --> PAD["pad canvas by the silhouette's<br/>overflow, capped at the blur reach"]
     PAD --> G["rasterise<br/>z-buffer, culling area &gt; 0,<br/>3x supersampling"]
     G --> H["shade_metal<br/>mirror with Fresnel"]
@@ -72,7 +71,7 @@ flowchart TD
     V --> U["PNG"]
 ```
 
-## Three deliberate decisions
+## Four deliberate decisions
 
 **The glass plane is not rasterised with the rest.** It is planar, so the
 four-point perspective warp is exact and sharper than interpolating a texture
@@ -99,6 +98,18 @@ with the zoom, capped at what the screenshot actually carries, or the close-up
 is soft. And the canvas has to be padded before rasterising, because blurring a
 silhouette the frame has clipped invents a straight edge where the shadow
 should fade out.
+
+**Every framing is a crop rect, including the default.** A rect's values may sit
+outside `0..1`, where they add air instead of cutting into the housing, so the
+default framing is just the rect that holds the whole device with an even
+margin. There is no separate default path, and there is no code that centres the
+device: a rect symmetric about the silhouette centres it by construction, which
+is what an earlier version computed by measuring the outline and translating the
+principal point onto it.
+
+The consequence is that no output size is a constant. `DEFAULT_SIZE[1]` survives
+only as the nominal frame the base camera projects into, and it cancels out of
+`crop_camera`'s result.
 
 ## Points of substitution
 
