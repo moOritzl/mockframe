@@ -2,7 +2,7 @@
 
 Turns an app screenshot into a perspective-rendered device image. No browser, no purchased 3D models, no GPU.
 
-<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_light.png" width="420" alt="Rendered iPhone 16 Pro with an app screenshot on the display, turned slightly left, against a light gradient">
+<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_light.png" width="420" alt="Rendered iPhone 16 Pro turned slightly left against a light gradient, its screen showing a deep blue placeholder design with MOCK FRAME set in large yellow type">
 
 ```bash
 uvx mockframe render today.png --auto-device --bg light -o hero.png
@@ -105,7 +105,7 @@ mockframe capture --screens today,history --render   # macOS only
 
 ## Close-ups
 
-<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/zoom_top.png" width="640" alt="Close-up of the top of a rendered iPhone, showing the status bar, a large Today heading and a progress card, with the polished titanium rail along the left edge">
+<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/zoom_top.png" width="640" alt="Close-up of the top of a rendered iPhone against a light gradient, showing the status bar at 9:41, small-caps labels and the start of MOCK FRAME in large yellow type on deep blue, with the polished titanium rail running down the left edge">
 
 ```bash
 uvx mockframe render today.png --auto-device --zoom top -o header.png
