@@ -10,7 +10,7 @@ uvx mockframe render today.png --auto-device --bg light -o hero.png
 
 The housing is generated procedurally from millimetre specs and shaded with a software rasteriser written for the job. Adding a device is therefore a table entry, not an asset file.
 
-Version 0.1, 34 tests passing. A 1400 x 1750 image takes about three to four seconds on an Apple Silicon Mac.
+Version 0.2, 49 tests passing. A 1400 x 1750 image takes about three to four seconds on an Apple Silicon Mac.
 
 ## Why not just buy a 3D model
 
@@ -105,6 +105,12 @@ mockframe capture --screens today,history --render   # macOS only
 
 ## Close-ups
 
+<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/zoom_top.png" width="640" alt="Close-up of the top of a rendered iPhone, showing the status bar, a large Today heading and a progress card, with the polished titanium rail along the left edge">
+
+```bash
+uvx mockframe render today.png --auto-device --zoom top -o header.png
+```
+
 `--zoom top` and `--zoom bottom` frame one end of the device — a navigation bar, a tab bar, a primary action. The crop sets the aspect ratio, so the output is a wide banner rather than the usual portrait image, and `--width` sets its resolution.
 
 This is a camera change, not a crop of a finished render: the focal length scales and the principal point shifts, so the perspective and the reflections on the rail stay correct and the full output resolution is used.
@@ -147,6 +153,22 @@ mockframe render shot.png --hdri studio.npy
 For product images, use a real studio HDRI from Poly Haven; those are CC0. For `.exr` or `.hdr` add `pip install -e ".[hdr]"`, read the file yourself and pass it to `HDRIEnvironment(array)`. This is the one path here that needs an installed copy rather than `uvx` — it does not run through the command line but in your own Python.
 
 Environment maps are not checked in, `*.npy` is ignored. The synthetic one is 6 MB and reproducible bit for bit from the code; a test pins the hash.
+
+## Examples
+
+Every image in this README is rendered from `examples/app-screen.png`, a synthetic app screen drawn by `tools/make_example_shot.py`. Nothing here depends on a screenshot from anybody's phone, and the whole set is reproducible:
+
+```bash
+python tools/make_example_shot.py examples/app-screen.png
+mockframe hdri-synth examples/studio.npy
+mockframe render examples/app-screen.png --device iphone-16-pro --bg light -o examples/hero_light.png
+mockframe render examples/app-screen.png --device iphone-16-pro --bg light --hdri examples/studio.npy -o examples/hero_hdri.png
+mockframe render examples/app-screen.png --device iphone-16-pro --zoom top --bg light -o examples/zoom_top.png
+```
+
+The environment map is regenerated rather than checked in, because `*.npy` is ignored and it is 6 MB.
+
+The generator is a maintainer tool and is not part of the package; it uses the system SF Pro font, so it wants macOS.
 
 ## Tests
 
