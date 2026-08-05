@@ -10,7 +10,7 @@ uvx mockframe render today.png --auto-device --bg light -o hero.png
 
 The housing is generated procedurally from millimetre specs and shaded with a software rasteriser written for the job. Adding a device is therefore a table entry, not an asset file.
 
-Version 0.1, 34 tests passing. A 1400 x 1750 image takes about three to four seconds on an Apple Silicon Mac.
+Version 0.2, 49 tests passing. A 1400 x 1750 image takes about three to four seconds on an Apple Silicon Mac.
 
 ## Why not just buy a 3D model
 
@@ -96,11 +96,34 @@ The skill deliberately always calls `uvx mockframe`, meaning the published versi
 mockframe devices                                  # table with provenance
 mockframe render shot.png --device iphone-16-pro --preset hero-left
 mockframe render shot.png --auto-device --bg dark
+mockframe render shot.png --auto-device --zoom top   # close up on the top
 mockframe hdri-synth studio.npy                    # synthetic environment map
 mockframe capture --screens today,history --render   # macOS only
 ```
 
 `--auto-device` derives the device from the screenshot resolution. 1206 x 2622 is an iPhone 16 Pro, and the tool knows that.
+
+## Close-ups
+
+<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/zoom_top.png" width="640" alt="Close-up of the top of a rendered iPhone, showing the status bar, a large Today heading and a progress card, with the polished titanium rail along the left edge">
+
+```bash
+uvx mockframe render today.png --auto-device --zoom top -o header.png
+```
+
+`--zoom top` and `--zoom bottom` frame one end of the device — a navigation bar, a tab bar, a primary action. The crop sets the aspect ratio, so the output is a wide banner rather than the usual portrait image, and `--width` sets its resolution.
+
+This is a camera change, not a crop of a finished render: the focal length scales and the principal point shifts, so the perspective and the reflections on the rail stay correct and the full output resolution is used.
+
+`--crop x0,y0,x1,y1` takes a custom rect as fractions of the device. The two axes are measured differently, which matters: `y` selects a band off the whole device, and `x` is measured against the device's width *within that band*. Under yaw and roll the top of the phone does not sit at the horizontal middle of the whole device, so measuring against the full outline would leave dead space on one side. Values outside `0..1` add air around the phone.
+
+A tighter crop magnifies the screenshot. Both named zooms stay at native sharpness, but past roughly 2x there is no more detail in the source — lower `--width` to get it back, since half the width is half the magnification for the same framing.
+
+There is no corner preset on purpose. A corner shot shows the chassis and almost none of the app, and this tool exists to present a screenshot.
+
+## Transparency
+
+`--bg none` writes an RGBA PNG with the contact shadow kept in the alpha channel, so the cutout sits on whatever it is composited onto instead of floating above it. It needs a PNG output; the run aborts on a JPEG rather than silently filling the transparency with black.
 
 If the screenshot does not fit the device, the run aborts instead of stretching silently:
 
@@ -130,6 +153,24 @@ mockframe render shot.png --hdri studio.npy
 For product images, use a real studio HDRI from Poly Haven; those are CC0. For `.exr` or `.hdr` add `pip install -e ".[hdr]"`, read the file yourself and pass it to `HDRIEnvironment(array)`. This is the one path here that needs an installed copy rather than `uvx` — it does not run through the command line but in your own Python.
 
 Environment maps are not checked in, `*.npy` is ignored. The synthetic one is 6 MB and reproducible bit for bit from the code; a test pins the hash.
+
+## Examples
+
+Every image in this README is rendered from `examples/app-screen.png`, a real iOS screenshot of a placeholder screen — a small SwiftUI app in `tools/mockscreen/`, captured from the Simulator through `mockframe capture`. It shows no third-party app UI and no personal data, so the images carry no rights that are not ours.
+
+With a booted iPhone simulator, the whole set rebuilds:
+
+```bash
+tools/mockscreen/capture.sh examples/app-screen.png
+mockframe hdri-synth examples/studio.npy
+mockframe render examples/app-screen.png --device iphone-16-pro --bg light -o examples/hero_light.png
+mockframe render examples/app-screen.png --device iphone-16-pro --bg light --hdri examples/studio.npy -o examples/hero_hdri.png
+mockframe render examples/app-screen.png --device iphone-16-pro --zoom top --bg light -o examples/zoom_top.png
+```
+
+The environment map is regenerated rather than checked in, because `*.npy` is ignored and it is 6 MB.
+
+`capture.sh` builds the app with `swiftc` straight into an `.app` bundle — a single-file SwiftUI app needs no Xcode project — then installs it, pins the status bar to 9:41 so re-runs match, and screenshots it. It is a maintainer tool and is not part of the package. The iPhone 17 Pro simulator shoots 1206 x 2622, which `--auto-device` resolves to `iphone-16-pro`.
 
 ## Tests
 
