@@ -33,6 +33,19 @@ literal string `"none"`, so `render(bg=None)` from Python behaves like the CLI,
 and `--bg none` into a JPEG aborts instead of filling the transparency with
 black.
 
+**Centring.** A plain render put the principal point at a fixed fraction of the
+canvas, which centres the device's *origin* rather than its outline. Those are
+not the same under perspective: the near end projects larger, so the silhouette
+sat off to one side of the point it was centred on. An iPhone 16 Pro at
+`hero-left` ended up 113 px high on a 1750 px frame.
+
+The camera now measures the projected outline and translates onto it, which is
+exact rather than a tuned constant — shifting the principal point is a pure
+translation in image space, so the silhouette moves without changing shape. All
+five devices, all four presets and off-default canvas sizes land within a pixel
+of centre, and there is a test per preset. Close-ups are unaffected, since a
+crop rect defines its own framing.
+
 **Shadow at the frame edge.** Blurring a silhouette the canvas has clipped
 invents a straight edge, which reads as a grey rectangle in the background. The
 housing is now rasterised into a padded canvas and cropped back. The padding is
@@ -44,10 +57,14 @@ summed to less than 1 — the background leaked through as a dashed hairline.
 Pre-existing and sub-pixel until a close-up magnified it. The glass quad now
 grows outward by about one output pixel.
 
-That last fix resamples the whole glass area by a sub-pixel offset: roughly 2%
-of the frame changes by more than 8/255 against 0.1.0, median delta 25.
-Visually identical, not byte-identical. Re-running an old call produces a very
-slightly different file.
+Two of these change what an existing call produces. The centring fix moves the
+device down by about 56 px on a 1750 px frame — small, but the one difference
+here you can see without looking for it. The seam fix resamples the glass area
+by a sub-pixel offset on top of that: on its own, roughly 2% of the frame
+changing by more than 8/255 against 0.1.0, median delta 25.
+
+Re-running a call from 0.1.0 therefore gives a differently framed image, not
+just a differently encoded one. Deliberate: the old framing was wrong.
 
 ## 0.1.1 — never released
 
