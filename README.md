@@ -156,10 +156,12 @@ Environment maps are not checked in, `*.npy` is ignored. The synthetic one is 6 
 
 ## Examples
 
-Every image in this README is rendered from `examples/app-screen.png`, a synthetic app screen drawn by `tools/make_example_shot.py`. Nothing here depends on a screenshot from anybody's phone, and the whole set is reproducible:
+Every image in this README is rendered from `examples/app-screen.png`, a real iOS screenshot of a placeholder screen — a small SwiftUI app in `tools/mockscreen/`, captured from the Simulator through `mockframe capture`. It shows no third-party app UI and no personal data, so the images carry no rights that are not ours.
+
+With a booted iPhone simulator, the whole set rebuilds:
 
 ```bash
-python tools/make_example_shot.py examples/app-screen.png
+tools/mockscreen/capture.sh examples/app-screen.png
 mockframe hdri-synth examples/studio.npy
 mockframe render examples/app-screen.png --device iphone-16-pro --bg light -o examples/hero_light.png
 mockframe render examples/app-screen.png --device iphone-16-pro --bg light --hdri examples/studio.npy -o examples/hero_hdri.png
@@ -168,7 +170,7 @@ mockframe render examples/app-screen.png --device iphone-16-pro --zoom top --bg 
 
 The environment map is regenerated rather than checked in, because `*.npy` is ignored and it is 6 MB.
 
-The generator is a maintainer tool and is not part of the package; it uses the system SF Pro font, so it wants macOS.
+`capture.sh` builds the app with `swiftc` straight into an `.app` bundle — a single-file SwiftUI app needs no Xcode project — then installs it, pins the status bar to 9:41 so re-runs match, and screenshots it. It is a maintainer tool and is not part of the package. The iPhone 17 Pro simulator shoots 1206 x 2622, which `--auto-device` resolves to `iphone-16-pro`.
 
 ## Tests
 
