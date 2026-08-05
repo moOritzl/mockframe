@@ -28,18 +28,28 @@ BACKGROUNDS = {
 
 # Crop rects as fractions of the projected silhouette, for `crop_camera`.
 #
+# Values outside 0..1 ADD air rather than cutting into the device, which is what
+# makes a rect usable as a default framing and not just as a tightening tool.
+# The default one holds the whole device with an even margin; framing it by
+# canvas size instead left the device at 49% of the width and the rest gradient.
+DEFAULT_CROP = (-0.16, -0.08, 1.16, 1.08)
+
 # A named zoom has to show screen content worth reading. Corner and island
 # framings were built and dropped: they show the chassis and almost none of the
 # app, and this tool exists to present a screenshot. `--crop` covers them for
 # anyone who wants one anyway.
 #
-# Both entries keep the full device width, which is what puts them at native
-# sharpness at the default width.
+# The two are halves of the device and tile it exactly: top ends where bottom
+# begins. A third each was tried first and cut most headlines mid-word.
 ZOOMS = {
-    "top":    (-0.05, -0.05, 1.05, 0.30),
-    "bottom": (-0.05, 0.72, 1.05, 1.05),
+    "top":    (-0.10, -0.06, 1.10, 0.50),
+    "bottom": (-0.10, 0.50, 1.10, 1.06),
 }
 
+# Only the width is an output size: it is the default `--width`. The height is
+# the nominal frame the base camera projects into before `crop_camera` measures
+# the silhouette, and it cancels out of the result, so the value is arbitrary.
+# Every output size now follows from a crop rect.
 DEFAULT_SIZE = (1400, 1750)
 
 # Glass texture density in px/mm at zoom 1. Already about 1:1 with the output
@@ -76,9 +86,10 @@ def render(shot, out=None, device="iphone-16-pro", preset="hero-left",
            n=768, strict=True, zoom=None, **overrides):
     """Render one image. `shot` is a path or a PIL image.
 
-    `zoom` is a name from ZOOMS or a raw (x0, y0, x1, y1) rect. `size` is a
-    (width, height) pair in which either entry may be None: with a zoom the
-    height follows from the rect unless one is given explicitly.
+    `zoom` is a name from ZOOMS or a raw (x0, y0, x1, y1) rect, and None means
+    DEFAULT_CROP. `size` is a (width, height) pair in which either entry may be
+    None: the height follows from the crop rect unless one is given explicitly,
+    so an output size is never a constant.
     """
     dev = dev_table.get(device)
     cam = dict(PRESETS[preset])
@@ -89,30 +100,21 @@ def render(shot, out=None, device="iphone-16-pro", preset="hero-left",
 
     M = rot_matrix(cam["yaw"], cam["pitch"], cam["roll"])
     V, F, N = build_chassis(dev, n=n)
-    focal, z = cam["focal"], 1.0
+    focal = cam["focal"]
 
-    if zoom is None:
-        out_size = (W, H_req or DEFAULT_SIZE[1])
-        cx, cy = W * 0.5, out_size[1] * 0.5
-        # Putting the principal point in the middle centres the device's
-        # ORIGIN, not its silhouette, and those differ: perspective makes the
-        # near end larger, so the projected outline sits off to one side of the
-        # point it is centred on. Measure the outline and translate onto it.
-        # Shifting cx/cy is a pure translation in image space, so one pass is
-        # exact — the silhouette moves without changing shape.
-        P = project(V, M, cam["cam_dist"], focal, cx, cy)
-        cx += (out_size[0] - 1 - P[:, 0].min() - P[:, 0].max()) / 2
-        cy += (out_size[1] - 1 - P[:, 1].min() - P[:, 1].max()) / 2
-    else:
-        rect = ZOOMS[zoom] if isinstance(zoom, str) else tuple(zoom)
-        # The base camera only fixes where the device sits in a nominal frame.
-        # crop_camera measures the rect against the silhouette, so whatever
-        # cx/cy are used here cancel out of its result.
-        cx, cy = W * 0.5, DEFAULT_SIZE[1] * 0.47
-        P = project(V, M, cam["cam_dist"], focal, cx, cy)
-        out_size, cx, cy, focal, z = crop_camera(
-            P, rect, W, cx, cy, focal,
-            aspect=(W / H_req) if H_req else None)
+    # Every framing is a crop rect, the default one included. A rect symmetric
+    # about the silhouette centres the device by construction, which is what the
+    # old default branch computed by measuring the outline and translating the
+    # principal point onto it. Same guarantee, one code path.
+    rect = (DEFAULT_CROP if zoom is None else
+            ZOOMS[zoom] if isinstance(zoom, str) else tuple(zoom))
+    # The base camera only fixes where the device sits in a nominal frame.
+    # crop_camera measures the rect against the silhouette, so whatever cx/cy
+    # are used here cancel out of its result.
+    cx, cy = W * 0.5, DEFAULT_SIZE[1] * 0.47
+    P = project(V, M, cam["cam_dist"], focal, cx, cy)
+    out_size, cx, cy, focal, z = crop_camera(
+        P, rect, W, cx, cy, focal, aspect=(W / H_req) if H_req else None)
 
     # A close-up puts the device partly outside the frame, and blurring a
     # silhouette the canvas has clipped invents a straight edge. Rasterise into

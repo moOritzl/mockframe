@@ -1,5 +1,64 @@
 # Changelog
 
+## 0.2.1
+
+New default framing. Every render comes out differently framed than in 0.2.0,
+including calls that pass no flags at all.
+
+**The default.** An iPhone 16 Pro at `hero-left` used to project to 683 px on a
+1400 px frame: the device filled 49% of the width and the rest was gradient. It
+now fills 76%, with an even margin all round.
+
+The mechanism is the one `--crop` already had, used the other way. Values
+outside `0..1` add air rather than cutting into the housing, so a rect can hold
+the *whole* device with a controlled margin — `(-0.16, -0.08, 1.16, 1.08)`.
+Earlier attempts at a tighter default all stayed inside `0..1` and could
+therefore only crop the phone.
+
+Output size follows the rect instead of being fixed at 1400 x 1750. At the
+default width that is 1400 x 2415 at `hero-left` and `hero-right`, 2575 at
+`flat`, 2608 at `tilt-hard`. It varies with the preset and the device now,
+which is the price of an even margin.
+
+The zoom factor rises to 1.554, and the glass texture density follows the zoom,
+so the screenshot is resampled at 14 px/mm instead of being enlarged from 9.
+The new default is a sharper render, not the old one blown up.
+
+**The named zooms.** `top` was a third of the device and cut most headlines
+mid-word. `top` and `bottom` are now the two halves, `(-0.10, -0.06, 1.10, 0.50)`
+and `(-0.10, 0.50, 1.10, 1.06)`, tiling the device exactly and carrying the same
+air. They are roughly square rather than the wide banners they were: 1400 x 1378
+against 1400 x 977. For a banner, pass a shallower `--crop` or an explicit
+`--height`, which grows the rect instead of squashing the render.
+
+They also stopped hitting the native texture cap — 16.5 px/mm against 17.97 —
+because a wider band means less magnification. Still no upscaling of the
+screenshot, but the old claim that both zooms sit *at* native sharpness no
+longer holds.
+
+**One framing path.** A rect symmetric about the silhouette centres the device
+by construction, and that is exactly what the default branch computed in 0.2.0
+by measuring the outline and translating the principal point onto it. So the
+branch is gone: `crop_camera` handles every framing, default included, and the
+centring guarantee and its test both survive the deletion.
+
+Two properties were checked rather than assumed, because a tighter frame could
+have broken either. The shadow still falls off inside the margin, by about three
+blur radii — border alpha at `--bg none` is 0 at the angled presets and 1/255 at
+`flat`. And the device stays fully inside the frame, so the shadow padding path
+still costs nothing at the default framing.
+
+The new test is that the device fills at least 70% of the frame width. The
+centring test did not catch the old framing, and could not have: a loosely
+framed device can be perfectly centred, and was.
+
+No deprecation warning and no flag to restore the old framing. Anyone who wants
+it back can express it as a rect: `--crop -0.524,-0.154,1.524,1.154` puts the
+device at the old 49% of the width and 76% of the height at every preset, and
+lands within 5 px of the old 1750 at the two hero presets. Note that it is not
+`--crop 0,0,1,1` with a `--height` — that fills 64% of the width, because an
+explicit height grows the rect about its centre rather than padding it.
+
 ## 0.2.0
 
 Two features, and two rendering bugs that only showed up once they existed.

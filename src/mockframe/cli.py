@@ -135,8 +135,9 @@ def main(argv=None):
                    help="close up on a custom rect, as fractions of the "
                         "device. Outside 0..1 adds air around it.")
 
-    # None so that an explicit value is distinguishable from a default: with a
-    # zoom the height follows from the crop rect unless one is given.
+    # None so that an explicit value is distinguishable from a default: the
+    # height always follows from the crop rect unless one is given, so it
+    # depends on the preset and the device rather than being a constant.
     r.add_argument("--width", type=int, default=None)
     r.add_argument("--height", type=int, default=None)
     r.add_argument("--supersample", type=int, default=3)
