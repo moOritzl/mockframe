@@ -1,17 +1,16 @@
-"""Software-Rasterizer mit Z-Buffer. Keine GPU noetig.
+"""Software rasteriser with a z-buffer. No GPU required.
 
-ACHTUNG, hier lag der teuerste Bug des Prototyps:
+CAREFUL: the prototype's most expensive bug lived here.
 
-w0 ist die Kantenfunktion fuer die Kante v0->v1 und damit das Gewicht von
-v2, NICHT von v1. Die Zuordnung lautet:
+w0 is the edge function for the edge v0->v1 and therefore the weight of v2,
+NOT of v1. The mapping is:
 
     w1 -> v0        w2 -> v1        w0 -> v2
 
-Eine um eine Position rotierte Zuordnung sieht auf den ersten Blick
-plausibel aus, erzeugt aber pro Dreieck einen Normalengradienten in die
-falsche Richtung. Sichtbar wird das als Leitermuster im Raster der
-Tessellierung. Metriken wie Hochfrequenzenergie zeigen das kaum an,
-tests/test_convergence.py schon.
+A mapping rotated by one position looks plausible at a glance, but it gives
+every triangle a normal gradient pointing the wrong way. That shows up as a
+ladder pattern along the tessellation grid. High-frequency energy metrics
+barely register it; tests/test_convergence.py does.
 """
 import numpy as np
 from PIL import Image
@@ -20,9 +19,9 @@ from .shading import shade_metal
 
 
 def rasterise(V_img, N_cam, F, size, base, cam, env=None, ss=3):
-    """V_img: (V,3) als x_px, y_px, z_kamera. cam: (cx, cy, focal) in Zielpixeln.
+    """V_img: (V,3) as x_px, y_px, z_camera. cam: (cx, cy, focal) in output px.
 
-    Rueckgabe: RGBA-Bild in `size` mit Alpha aus der Abdeckung.
+    Returns an RGBA image of `size`, alpha taken from coverage.
     """
     W, H = size[0] * ss, size[1] * ss
     cx, cy, focal = cam[0] * ss, cam[1] * ss, cam[2] * ss
@@ -35,8 +34,8 @@ def rasterise(V_img, N_cam, F, size, base, cam, env=None, ss=3):
     P[:, :2] *= ss
     tri, nrm = P[F], N_cam[F]
 
-    # Backface-Culling im Bildraum. Positiv, weil die Bild-y-Achse in
-    # geometry.project gespiegelt wird.
+    # Backface culling in image space. Positive, because geometry.project
+    # mirrors the image y axis.
     a = tri[:, 1, :2] - tri[:, 0, :2]
     b = tri[:, 2, :2] - tri[:, 0, :2]
     area = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]
@@ -73,9 +72,8 @@ def rasterise(V_img, N_cam, F, size, base, cam, env=None, ss=3):
         n = (w1[..., None] * nn[0] + w2[..., None] * nn[1] + w0[..., None] * nn[2])
         n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
 
-        # Echter Blickstrahl pro Pixel. Eine Konstante (0,0,-1) waere bei
-        # endlicher Brennweite falsch, und die schmale Schiene reagiert
-        # darauf empfindlich.
+        # A real view ray per pixel. A constant (0,0,-1) would be wrong at
+        # any finite focal length, and the narrow rail is sensitive to it.
         vd = np.stack([-(px - cx) / focal, (py - cy) / focal,
                        -np.ones_like(px)], -1)
         vd /= np.linalg.norm(vd, axis=-1, keepdims=True)
