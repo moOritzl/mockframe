@@ -1,4 +1,4 @@
-"""Plausibilitaet der Geraetetabelle. Billig und faengt Tippfehler."""
+"""Sanity of the device table. Cheap, and it catches typos."""
 import pytest
 from mockframe import devices as dev_table
 
@@ -6,23 +6,23 @@ from mockframe import devices as dev_table
 @pytest.mark.parametrize("key", sorted(dev_table.DEVICES))
 def test_entry_is_plausible(key):
     d = dev_table.DEVICES[key]
-    assert 55 < d["w"] < 90, "Breite unplausibel"
-    assert 120 < d["h"] < 180, "Hoehe unplausibel"
-    assert 6 < d["t"] < 12, "Dicke unplausibel"
-    assert d["w"] < d["h"], "Hochformat erwartet"
-    assert d["bezel"] < d["r"], "Bezel muss kleiner als der Eckradius sein"
-    assert d["r"] * 2 < d["w"], "Eckradius groesser als die halbe Breite"
-    assert d.get("source"), "Quelle fehlt: woher stammen r und bezel?"
+    assert 55 < d["w"] < 90, "implausible width"
+    assert 120 < d["h"] < 180, "implausible height"
+    assert 6 < d["t"] < 12, "implausible thickness"
+    assert d["w"] < d["h"], "portrait orientation expected"
+    assert d["bezel"] < d["r"], "bezel must be smaller than the corner radius"
+    assert d["r"] * 2 < d["w"], "corner radius exceeds half the width"
+    assert d.get("source"), "source missing: where do r and bezel come from?"
 
 
 @pytest.mark.parametrize("key", sorted(dev_table.DEVICES))
 def test_screen_aspect_matches_physical(key):
-    """Native Aufloesung und die Displayflaeche muessen zusammenpassen."""
+    """Native resolution and the display area have to agree."""
     d = dev_table.DEVICES[key]
     px = d["screen"][0] / d["screen"][1]
     mm = (d["w"] - 2 * d["bezel"]) / (d["h"] - 2 * d["bezel"])
     assert abs(px - mm) / px < 0.05, (
-        "%s: Pixelverhaeltnis %.4f vs. physisch %.4f" % (key, px, mm))
+        "%s: pixel ratio %.4f vs. physical %.4f" % (key, px, mm))
 
 
 def test_resolution_lookup():

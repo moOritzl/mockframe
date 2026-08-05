@@ -1,13 +1,13 @@
-"""Der wichtigste Test im Repo.
+"""The most important test in the repo.
 
-Bei korrekter barycentrischer Interpolation und analytischen Normalen darf
-das Bild NICHT von der Dreieckszahl abhaengen. Weicht es ab, stimmt etwas an
-raster.py oder geometry.py nicht.
+With correct barycentric interpolation and analytic normals the image must NOT
+depend on the triangle count. If it does, something in raster.py or
+geometry.py is wrong.
 
-Dieser Test wurde geschrieben, nachdem eine falsche Gewicht-zu-Vertex-
-Zuordnung in raster.py wochenlang unbemerkt geblieben waere: sie war im Bild
-deutlich sichtbar, aber Metriken wie Hochfrequenzenergie fielen nur von 2.93
-auf 2.47. Der Konvergenztest faellt dagegen eindeutig durch.
+This test exists because a wrong weight-to-vertex mapping in raster.py would
+otherwise have gone unnoticed for weeks: it was plainly visible in the image,
+yet metrics such as high-frequency energy dropped only from 2.93 to 2.47. The
+convergence test fails unambiguously.
 """
 import numpy as np
 import pytest
@@ -36,18 +36,18 @@ def test_shading_is_tessellation_independent():
     lo, alo = _render_body(256)
     hi, ahi = _render_body(1024)
 
-    # Nur voll abgedeckte Pixel vergleichen. An der Silhouette unterscheiden
-    # sich die Bilder legitim, weil die Kontur feiner aufgeloest wird.
-    # Das Mesh hat keine Deckflaechen: nur das Kantenband ist Geometrie, die
-    # Vorderseite deckt spaeter das Glas ab. Verglichen wird also die Schiene.
+    # Compare fully covered pixels only. Along the silhouette the two images
+    # legitimately differ, because the contour resolves more finely.
+    # The mesh has no cap faces: only the edge band is geometry, the front is
+    # covered by the glass later. So what gets compared is the rail.
     interior = (alo > 250) & (ahi > 250)
-    assert interior.sum() > 4000, "zu wenig Flaeche zum Vergleichen"
+    assert interior.sum() > 4000, "not enough area to compare"
 
     diff = np.abs(lo - hi)[interior]
     assert diff.mean() < 0.10, (
-        "Shading haengt von der Tessellierung ab (mittlere Abweichung %.3f "
-        "von 255). Verdacht: Gewicht-zu-Vertex-Zuordnung in raster.py oder "
-        "gemittelte statt analytische Normalen in geometry.py." % diff.mean())
+        "shading depends on the tessellation (mean deviation %.3f out of "
+        "255). Suspects: weight-to-vertex mapping in raster.py, or averaged "
+        "instead of analytic normals in geometry.py." % diff.mean())
 
 
 def test_normals_are_unit_and_outward():
@@ -55,12 +55,12 @@ def test_normals_are_unit_and_outward():
     V, F, N = build_chassis(dev, n=256)
     assert np.allclose(np.linalg.norm(N, axis=1), 1.0, atol=1e-6)
 
-    # Auf der flachen Schiene zeigt die Normale radial nach aussen.
+    # On the flat rail the normal points radially outward.
     i = int(np.argmax(V[:, 0]))
-    assert N[i][0] > 0.95, "Normale am +x-Rand zeigt nicht nach aussen"
+    assert N[i][0] > 0.95, "normal at the +x edge does not point outward"
 
-    j = int(np.argmin(V[:, 2]))       # vorderste Station
-    assert N[j][2] < 0, "Normale an der Vorderkante zeigt nach hinten"
+    j = int(np.argmin(V[:, 2]))       # frontmost station
+    assert N[j][2] < 0, "normal at the front edge points backwards"
 
 
 @pytest.mark.parametrize("n", [256, 512])
