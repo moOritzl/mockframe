@@ -23,7 +23,7 @@ shots/
 
 # Environment Maps. Echte HDRIs sind gross und stammen von Poly Haven,
 # gehoeren also nicht ins Repo. examples/studio.npy ist 6 MB und mit
-# `python tools/make_synthetic_hdri.py examples/studio.npy` bitgleich
+# `mockframe hdri-synth examples/studio.npy` bitgleich
 # reproduzierbar, deshalb ebenfalls nicht eingecheckt.
 *.hdr
 *.exr

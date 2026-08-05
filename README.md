@@ -2,7 +2,7 @@
 
 Macht aus einem App-Screenshot ein perspektivisch gerendertes Gerätebild. Kein Browser, keine gekauften 3D-Modelle, keine GPU.
 
-<img src="examples/hero_light.png" width="420" alt="Gerendertes iPhone 16 Pro mit einem App-Screenshot auf dem Display, leicht nach links gedreht, vor hellem Verlauf">
+<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_light.png" width="420" alt="Gerendertes iPhone 16 Pro mit einem App-Screenshot auf dem Display, leicht nach links gedreht, vor hellem Verlauf">
 
 ```bash
 mockframe render heute.png --auto-device --bg light -o hero.png
@@ -10,7 +10,7 @@ mockframe render heute.png --auto-device --bg light -o hero.png
 
 Das Gehäuse entsteht prozedural aus Millimeterangaben und wird mit einem eigenen Software-Rasterizer schattiert. Ein neues Gerät ist deshalb ein Tabelleneintrag, keine Asset-Datei.
 
-Version 0.1, 21 Tests grün. Ein Bild in 1400 x 1750 braucht auf einem Apple-Silicon-Mac rund drei bis vier Sekunden.
+Version 0.1, 34 Tests grün. Ein Bild in 1400 x 1750 braucht auf einem Apple-Silicon-Mac rund drei bis vier Sekunden.
 
 ## Warum kein fertiges 3D-Modell
 
@@ -22,7 +22,7 @@ Der naheliegende Weg wäre, ein iPhone-Modell zu kaufen und es zu rendern. Drei 
 
 **Gerätewahl.** Wenn die Geometrie aus Zahlen entsteht, ist ein neues Modell ein Tabelleneintrag. Bei importierten Meshes ist es eine neue Datei, ein neues Material und ein neuer Kalibrierungslauf.
 
-Was das kostet: der Rasterizer kann genau eine Klasse von Objekten, und Dinge, die ein fertiges Modell mitbringt, fehlen hier noch — Kamerabuckel, Antennenlinien, echte Glasrefraktion. Die Abwägung steht ausführlich in [PROJEKT.md](PROJEKT.md).
+Was das kostet: der Rasterizer kann genau eine Klasse von Objekten, und Dinge, die ein fertiges Modell mitbringt, fehlen hier noch — Kamerabuckel, Antennenlinien, echte Glasrefraktion. Die Abwägung steht ausführlich in [PROJEKT.md](https://github.com/moOritzl/mockframe/blob/main/PROJEKT.md).
 
 ## Architektur
 
@@ -50,13 +50,37 @@ graph TD
 
 Zwei Entscheidungen prägen den Rest. Die Glasebene wird bewusst **nicht** mitrasterisiert, sondern separat per Vier-Punkt-Perspektivwarp komponiert: sie ist planar, deshalb ist der Warp exakt und schärfer als eine Texturinterpolation über Dreiecke. Und die Normalen werden analytisch berechnet statt über Nachbarfacetten gemittelt — das ist der Grund, warum auf der schmalen Seitenschiene keine Facettenspuren auftreten.
 
-Der vollständige Ablauf eines Renderings, inklusive Abbruchzweig bei falschem Seitenverhältnis: [ARCHITECTURE.md](ARCHITECTURE.md).
+Der vollständige Ablauf eines Renderings, inklusive Abbruchzweig bei falschem Seitenverhältnis: [ARCHITECTURE.md](https://github.com/moOritzl/mockframe/blob/main/ARCHITECTURE.md).
 
-## Installation
+## Benutzen
 
-Python 3.11 oder neuer. Das Unterkommando `capture` braucht zusätzlich macOS mit Xcode, alles andere läuft plattformunabhängig.
+Mit Claude Code — einmalig, danach genügt „mach mir ein Hero-Bild":
 
-Alles landet in einer venv im Projektordner, nichts im System-Python.
+```bash
+/plugin marketplace add moOritzl/claude-plugins
+```
+
+```bash
+/plugin install mockframe@moritzlenhard
+```
+
+Ohne Claude Code, oder mit einem anderen Agenten:
+
+```bash
+uvx mockframe render shot.png --auto-device -o hero.png
+```
+
+`uvx` lädt das Paket beim ersten Aufruf und legt im Projekt nichts ab. Ohne uv:
+`brew install uv` auf macOS, sonst die [Anleitung von
+Astral](https://docs.astral.sh/uv/getting-started/installation/).
+
+Das Unterkommando `capture` braucht zusätzlich macOS mit Xcode, alles andere
+läuft plattformunabhängig.
+
+## Entwicklung
+
+Python 3.11 oder neuer. Alles landet in einer venv im Projektordner, nichts im
+System-Python.
 
 ```bash
 python3 -m venv .venv
@@ -64,16 +88,24 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-`-e` installiert editierbar, Änderungen an `src/mockframe/` wirken sofort. `[dev]` zieht pytest mit; ohne den Zusatz kommen nur die Laufzeitabhängigkeiten numpy, Pillow und scipy.
+`-e` installiert editierbar, Änderungen an `src/mockframe/` wirken sofort.
+`[dev]` zieht pytest mit; ohne den Zusatz kommen nur die
+Laufzeitabhängigkeiten numpy, Pillow und scipy.
 
-Alle Beispiele unten setzen die aktivierte venv voraus. Ohne Aktivierung funktioniert genauso `.venv/bin/mockframe ...`.
+Der Skill ruft bewusst immer `uvx mockframe`, also die veröffentlichte
+Version. Beim Entwickeln deshalb `.venv/bin/mockframe ...` direkt aufrufen.
 
 ## Kommandos
+
+`mockframe` steht hier und im Rest der Datei für den Aufruf, den du oben
+gewählt hast: `uvx mockframe` ohne Installation, `.venv/bin/mockframe` aus dem
+Projektordner, oder das blanke `mockframe` bei aktivierter venv.
 
 ```bash
 mockframe devices                                  # Tabelle mit Quellenangabe
 mockframe render shot.png --device iphone-16-pro --preset hero-left
 mockframe render shot.png --auto-device --bg dark
+mockframe hdri-synth studio.npy                    # synthetische Environment-Map
 mockframe capture --screens today,history --render   # nur macOS
 ```
 
@@ -94,19 +126,21 @@ Die eingebaute Umgebung ist eine Formel aus Gaußkeulen. Sie ist sauber, aber gl
 
 | Analytische Studioumgebung | Synthetische HDRI |
 |---|---|
-| <img src="examples/hero_light.png" width="260" alt="Rendering mit analytischer Studioumgebung, helle Titanschiene"> | <img src="examples/hero_hdri.png" width="260" alt="Dasselbe Rendering mit synthetischer HDRI, dunklere Schiene mit hartem Lichtabriss"> |
+| <img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_light.png" width="260" alt="Rendering mit analytischer Studioumgebung, helle Titanschiene"> | <img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_hdri.png" width="260" alt="Dasselbe Rendering mit synthetischer HDRI, dunklere Schiene mit hartem Lichtabriss"> |
 | Standard, keine Datei nötig | `--hdri studio.npy` |
 
 Beide Bilder sind derselbe Aufruf, dasselbe Gerät, dasselbe Preset. Nur die Umgebung unterscheidet sich. Die synthetische Map ist nicht automatisch die schönere Wahl — sie hat einen dunklen Grundton mit einer einzelnen Softbox, was die Schiene kontrastreicher, aber auch härter macht. Sie existiert, um den Sampling-Pfad zu belegen:
 
 ```bash
-python tools/make_synthetic_hdri.py studio.npy
+mockframe hdri-synth studio.npy
 mockframe render shot.png --hdri studio.npy
 ```
 
-Für Produktbilder eine echte Studio-HDRI von Poly Haven nehmen, die stehen unter CC0. Für `.exr` oder `.hdr` zusätzlich `pip install -e ".[hdr]"`, die Datei selbst einlesen und an `HDRIEnvironment(array)` geben.
+Für Produktbilder eine echte Studio-HDRI von Poly Haven nehmen, die stehen unter CC0. Für `.exr` oder `.hdr` zusätzlich `pip install -e ".[hdr]"`, die Datei selbst einlesen und an `HDRIEnvironment(array)` geben. Das ist der einzige Weg hier, der eine eigene Installation braucht statt `uvx` — er läuft nicht über die Kommandozeile, sondern im eigenen Python.
 
-Environment Maps sind nicht eingecheckt, `*.npy` ist ignoriert. Die synthetische ist 6 MB groß und aus dem Skript bitgleich reproduzierbar.
+Environment Maps sind nicht eingecheckt, `*.npy` ist ignoriert. Die
+synthetische ist 6 MB groß und aus dem Code bitgleich reproduzierbar; ein
+Test hält den Hash fest.
 
 ## Tests
 
@@ -128,10 +162,10 @@ Fünf Geräte, vier Kamerapresets, vier Hintergründe, analytische Studioumgebun
 
 Was fehlt: Kamerabuckel auf der Rückseite, Antennenlinien, Bodenreflexion, das Duo-Preset. Für das Duo braucht es zuerst den Kamerabuckel, weil dort ein Gerät angeschnitten sichtbar ist.
 
-Der Rasterizer ist eine Python-Schleife über Dreiecke. Vektorisierung über Kacheln oder Numba würde die Renderzeit spürbar drücken, ist aber Komfort und kommt deshalb nach der Bildqualität. Die begründete Reihenfolge steht in [PROJEKT.md](PROJEKT.md).
+Der Rasterizer ist eine Python-Schleife über Dreiecke. Vektorisierung über Kacheln oder Numba würde die Renderzeit spürbar drücken, ist aber Komfort und kommt deshalb nach der Bildqualität. Die begründete Reihenfolge steht in [PROJEKT.md](https://github.com/moOritzl/mockframe/blob/main/PROJEKT.md).
 
 ## Lizenz und Rechtliches
 
-MIT, siehe [LICENSE](LICENSE).
+MIT, siehe [LICENSE](https://github.com/moOritzl/mockframe/blob/main/LICENSE).
 
-[NOTICE](NOTICE) hält fest, was die Lizenz nicht abdeckt: das Projekt ist nicht mit Apple verbunden, das Repo enthält keine Assets Dritter, und für Bilder, die in den App Store gehen, gelten zusätzlich Apples eigene Marketingvorgaben.
+[NOTICE](https://github.com/moOritzl/mockframe/blob/main/NOTICE) hält fest, was die Lizenz nicht abdeckt: das Projekt ist nicht mit Apple verbunden, das Repo enthält keine Assets Dritter, und für Bilder, die in den App Store gehen, gelten zusätzlich Apples eigene Marketingvorgaben.

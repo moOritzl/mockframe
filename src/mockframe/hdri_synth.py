@@ -1,14 +1,15 @@
-"""Erzeugt eine synthetische Equirect-Map als .npy.
+"""Erzeugt eine synthetische Equirect-Map.
 
-Zweck: den Sampling-Pfad in shading.HDRIEnvironment beweisen, ohne eine
-echte Datei zu brauchen. Fuer Produktbilder eine echte Studio-HDRI von
-Poly Haven (CC0) nehmen, das ist der eigentliche Qualitaetssprung.
+Zweck: den Sampling-Pfad in shading.HDRIEnvironment belegen, ohne eine echte
+Datei zu brauchen. Fuer Produktbilder eine echte Studio-HDRI von Poly Haven
+(CC0) nehmen, das ist der eigentliche Qualitaetssprung.
 
-    python3 tools/make_synthetic_hdri.py studio.npy
+Liegt im Paket und nicht in tools/, weil `uvx` kein Repo auf die Platte legt.
+Was der Skill aufrufen koennen muss, muss mitinstalliert werden.
+
+    mockframe hdri-synth studio.npy
     mockframe render shot.png --hdri studio.npy
 """
-import sys
-
 import numpy as np
 
 
@@ -35,9 +36,3 @@ def make(w=1024, h=512):
 
     rgb = np.dstack([env * 1.00, env * 0.995, env * 0.985])
     return np.clip(rgb, 0, None).astype(np.float32)
-
-
-if __name__ == "__main__":
-    out = sys.argv[1] if len(sys.argv) > 1 else "studio.npy"
-    np.save(out, make())
-    print(out)

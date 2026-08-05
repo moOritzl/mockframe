@@ -1,4 +1,6 @@
 """Komposition: Hintergrund, Gehaeuse, Schatten, Glas."""
+from pathlib import Path
+
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -76,6 +78,10 @@ def render(shot, out=None, device="iphone-16-pro", preset="hero-left",
     canvas.alpha_composite(warp_face(face, quad, size))
 
     if out:
+        # Zielordner anlegen wie `capture` es tut. Ausgabepfade wie
+        # marketing/hero.png sind der Normalfall, wenn das Werkzeug aus einem
+        # fremden Projekt heraus aufgerufen wird.
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
         if str(out).lower().endswith(".png") and bg == "none":
             canvas.save(out)
         else:
