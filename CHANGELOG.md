@@ -1,25 +1,38 @@
 # Changelog
 
+## 0.1.1
+
+The package, the skill and the documentation are now in English. The project
+ships on PyPI and the plugin is aimed at strangers, so three things they
+actually touch had to change: the abort message from the aspect ratio check,
+the argparse help texts, and the source column of `mockframe devices`.
+
+The skill's frontmatter description changed with it. That field is what a model
+matches a request against, so it decides whether the plugin fires at all.
+
+No behaviour changed.
+
 ## 0.1.0
 
-Erster Stand. Prototyp aus der Chat-Session in Module zerlegt, Tests dazu.
+First release. The prototype from the chat session, split into modules, with
+tests.
 
-Verteilung ueber PyPI und ein Claude-Code-Plugin. Der Skill ruft
-`uvx mockframe`, im Projekt des Nutzers landet nur das gerenderte Bild.
-`mockframe hdri-synth` ersetzt `tools/make_synthetic_hdri.py`, weil unter
-uvx kein Repo auf der Platte liegt.
+Distribution over PyPI and a Claude Code plugin. The skill calls
+`uvx mockframe`, and nothing but the rendered image lands in the user's
+project. `mockframe hdri-synth` replaces the old generator script, because
+under uvx there is no repo on disk.
 
-Behobene Fehler aus dem Prototyp, alle vier im Bild sichtbar gewesen:
+Bugs fixed from the prototype, all four of them visible in the image:
 
-- Backface-Culling war invertiert. Die Bild-y-Achse wird bei der Projektion
-  gespiegelt, deshalb winden Vorderflaechen positiv. Gerendert wurde die
-  Rueckseite.
-- Barycentrische Gewichte waren um eine Position rotiert zugeordnet. w0 ist
-  die Kantenfunktion fuer v0 nach v1 und damit das Gewicht von v2. Sichtbar
-  als Leitermuster auf der Seitenschiene.
-- Normalen wurden ueber Nachbarfacetten gemittelt statt analytisch berechnet.
-- Der Blickvektor war als (0,0,-1) konstant angenommen. Bei endlicher
-  Brennweite ist das falsch, und die schmale Schiene reagiert empfindlich.
+- Backface culling was inverted. The image y axis is mirrored during
+  projection, so front faces wind positively. The back was being rendered.
+- Barycentric weights were mapped one position out. w0 is the edge function
+  for v0 to v1 and therefore the weight of v2. Visible as a ladder pattern on
+  the side rail.
+- Normals were averaged from neighbouring facets instead of computed
+  analytically.
+- The view vector was assumed constant at (0,0,-1). At any finite focal length
+  that is wrong, and the narrow rail is sensitive to it.
 
-Ausserdem: Kameradistanz von 620 auf 1150 mm, das nimmt die Trapezverzerrung
-an der Oberkante. Ringaufloesung 320 auf 768, Supersampling 2x auf 3x.
+Also: camera distance from 620 to 1150 mm, which takes the keystoning out of
+the top edge. Ring resolution 320 to 768, supersampling 2x to 3x.
