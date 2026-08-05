@@ -93,7 +93,16 @@ def render(shot, out=None, device="iphone-16-pro", preset="hero-left",
 
     if zoom is None:
         out_size = (W, H_req or DEFAULT_SIZE[1])
-        cx, cy = W * 0.5, out_size[1] * 0.47
+        cx, cy = W * 0.5, out_size[1] * 0.5
+        # Putting the principal point in the middle centres the device's
+        # ORIGIN, not its silhouette, and those differ: perspective makes the
+        # near end larger, so the projected outline sits off to one side of the
+        # point it is centred on. Measure the outline and translate onto it.
+        # Shifting cx/cy is a pure translation in image space, so one pass is
+        # exact — the silhouette moves without changing shape.
+        P = project(V, M, cam["cam_dist"], focal, cx, cy)
+        cx += (out_size[0] - 1 - P[:, 0].min() - P[:, 0].max()) / 2
+        cy += (out_size[1] - 1 - P[:, 1].min() - P[:, 1].max()) / 2
     else:
         rect = ZOOMS[zoom] if isinstance(zoom, str) else tuple(zoom)
         # The base camera only fixes where the device sits in a nominal frame.

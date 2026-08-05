@@ -110,6 +110,29 @@ def test_named_zooms_are_horizontally_centred(name, shot, tmp_path):
         "%s is off-centre: %d px left, %d px right" % (name, left, right)
 
 
+@pytest.mark.parametrize("preset", sorted(PRESETS))
+def test_full_render_centres_the_device(preset, shot):
+    """A plain render must centre the silhouette, not the device's origin.
+
+    Those differ under perspective: the near end projects larger, so putting
+    the principal point in the middle of the frame left the device 113 px high
+    on 1750. Runs over every preset, because the offset depends on the angle.
+    """
+    img = render(Image.open(shot), None, device="iphone-16-pro", preset=preset,
+                 bg="none", ss=1, n=192)
+
+    a = np.array(img.getchannel("A"))
+    H, W = a.shape
+    ys, xs = np.where(a > 250)
+    left, right = int(xs.min()), int(W - 1 - xs.max())
+    top, bottom = int(ys.min()), int(H - 1 - ys.max())
+
+    assert abs(left - right) <= 2, \
+        "%s off-centre horizontally: %d vs %d" % (preset, left, right)
+    assert abs(top - bottom) <= 2, \
+        "%s off-centre vertically: %d vs %d" % (preset, top, bottom)
+
+
 def test_ppm_is_untouched_at_zoom_one_and_capped_past_native():
     dev = dev_table.get("iphone-16-pro")
     native = dev["screen"][0] / (dev["w"] - 2 * dev["bezel"])
