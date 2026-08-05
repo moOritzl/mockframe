@@ -27,11 +27,11 @@ The new default is a sharper render, not the old one blown up.
 **The named zooms.** `top` was a third of the device and cut most headlines
 mid-word. `top` and `bottom` are now the two halves, `(-0.10, -0.06, 1.10, 0.50)`
 and `(-0.10, 0.50, 1.10, 1.06)`, tiling the device exactly and carrying the same
-air. They are roughly square rather than the wide banners they were: 1400 x 1382
-against 1400 x 980. For a banner, pass a shallower `--crop` or an explicit
+air. They are roughly square rather than the wide banners they were: 1400 x 1378
+against 1400 x 977. For a banner, pass a shallower `--crop` or an explicit
 `--height`, which grows the rect instead of squashing the render.
 
-They also stopped hitting the native texture cap — 16.6 px/mm against 17.97 —
+They also stopped hitting the native texture cap — 16.5 px/mm against 17.97 —
 because a wider band means less magnification. Still no upscaling of the
 screenshot, but the old claim that both zooms sit *at* native sharpness no
 longer holds.

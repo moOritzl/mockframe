@@ -65,8 +65,8 @@ default `--width`.
 | default size | 1400x1750, fixed | 1400x2415 hero-left/right, 1400x2575 flat, 1400x2608 tilt-hard |
 | device fills | 49% of the width | 76% |
 | glass texture | 9.0 px/mm | 14.0 px/mm, native cap 17.97 |
-| `--zoom top` | y 0→0.30, 1400x980 | y 0→0.50, 1400x1382 |
-| `--zoom bottom` | y 0.72→1.05, 1400x918 | y 0.50→1.06, 1400x1376 |
+| `--zoom top` | y 0→0.30, 1400x977 | y 0→0.50, 1400x1378 |
+| `--zoom bottom` | y 0.72→1.05, 1400x918 | y 0.50→1.06, 1400x1370 |
 
 Output height now depends on the preset and the device rather than being a
 constant, because it follows the rect. That is the price of an even margin and
@@ -89,7 +89,7 @@ them:
   default rect, so `over <= 0`, `m == 0`, and the rasterised canvas is the
   output size. Padding still costs nothing at the default framing.
 
-`top` and `bottom` no longer reach the native ppm cap: 16.6 px/mm against a cap
+`top` and `bottom` no longer reach the native ppm cap: 16.5 px/mm against a cap
 of 17.97, because the wider band means less magnification. There is still no
 upscaling, but the README claim that both named zooms sit *at* native sharpness
 becomes imprecise and has to be reworded.
