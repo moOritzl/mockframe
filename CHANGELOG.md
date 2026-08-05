@@ -45,11 +45,11 @@ Pre-existing and sub-pixel until a close-up magnified it. The glass quad now
 grows outward by about one output pixel.
 
 That last fix resamples the whole glass area by a sub-pixel offset: roughly 2%
-of the frame changes by more than 8/255 against 0.1.1, median delta 25.
+of the frame changes by more than 8/255 against 0.1.0, median delta 25.
 Visually identical, not byte-identical. Re-running an old call produces a very
 slightly different file.
 
-## 0.1.1
+## 0.1.1 — never released
 
 The package, the skill and the documentation are now in English. The project
 ships on PyPI and the plugin is aimed at strangers, so three things they
@@ -60,6 +60,11 @@ The skill's frontmatter description changed with it. That field is what a model
 matches a request against, so it decides whether the plugin fires at all.
 
 No behaviour changed.
+
+This version was built but never uploaded. PyPI goes 0.1.0 straight to 0.2.0,
+which carries the translation along with it. The entry stays because the
+translation is its own piece of work, and because the 0.1.0 project page —
+German summary, German README — is what a new upload was needed to replace.
 
 ## 0.1.0
 
