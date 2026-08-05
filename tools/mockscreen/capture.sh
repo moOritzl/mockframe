@@ -53,9 +53,15 @@ rm -rf "$(dirname "$APP")"
 python3 - "$OUT" <<'EOF'
 import sys
 from PIL import Image
-w, h = Image.open(sys.argv[1]).size
-print("%s  %dx%d" % (sys.argv[1], w, h))
-if (w, h) != (1206, 2622):
-    sys.exit("Unexpected resolution. The examples assume an iPhone 17 Pro "
-             "or 16 Pro simulator (1206x2622).")
+
+im = Image.open(sys.argv[1])
+if im.size != (1206, 2622):
+    sys.exit("Unexpected resolution %dx%d. The examples assume an iPhone 17 Pro "
+             "or 16 Pro simulator (1206x2622)." % im.size)
+
+# simctl writes RGBA with a fully opaque alpha channel and no optimisation,
+# which costs about a third of the file for nothing: the renderer converts the
+# screenshot to RGB before using it.
+im.convert("RGB").save(sys.argv[1], optimize=True)
+print("%s  %dx%d" % (sys.argv[1], im.width, im.height))
 EOF
