@@ -1,20 +1,20 @@
 NOTICE
 ======
 
-Dieses Projekt ist nicht mit Apple Inc. verbunden, wird von Apple weder
-gesponsert noch unterstuetzt.
+This project is not affiliated with Apple Inc., nor sponsored or endorsed by
+Apple.
 
-"iPhone", "iPad" und "Apple" sind Marken von Apple Inc. Sie werden hier
-ausschliesslich beschreibend verwendet, um anzugeben, welches Geraet ein
-Renderergebnis darstellen soll.
+"iPhone", "iPad" and "Apple" are trademarks of Apple Inc. They are used here
+descriptively only, to state which device a rendered result is meant to
+depict.
 
-Dieses Repository enthaelt keine 3D-Modelle, Texturen, Icons oder sonstigen
-Assets Dritter. Die Gehaeusegeometrie wird zur Laufzeit aus numerischen
-Abmessungen erzeugt. Diese Abmessungen sind Sachangaben.
+This repository contains no third-party 3D models, textures, icons or other
+assets. The housing geometry is generated at runtime from numeric dimensions.
+Those dimensions are statements of fact.
 
-Wer mit diesem Werkzeug erzeugte Bilder im App Store oder in Werbung
-verwendet, unterliegt zusaetzlich Apples eigenen Marketing- und
-Produktdarstellungsrichtlinien. Das ist nicht Sache dieses Projekts und
-diese Datei ist keine Rechtsberatung.
+Anyone using images produced with this tool in the App Store or in advertising
+is additionally bound by Apple's own marketing and product representation
+guidelines. That is outside the scope of this project, and this file is not
+legal advice.
 
-Der Projektname enthaelt bewusst keine fremde Marke.
+The project name deliberately contains no third-party trademark.

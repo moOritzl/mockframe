@@ -1,4 +1,4 @@
-"""Komposition: Hintergrund, Gehaeuse, Schatten, Glas."""
+"""Composition: background, housing, shadow, glass."""
 from pathlib import Path
 
 import numpy as np
@@ -9,9 +9,9 @@ from .geometry import build_chassis, rot_matrix, project, face_quad
 from .raster import rasterise
 from .screen import build_front_face
 
-# Kameradistanz in mm. Kurze Distanzen erzeugen starke Trapezverzerrung; bei
-# 620 mm faechert die Oberkante sichtbar auf. Ab etwa 1100 mm sieht es wie
-# ein Produktfoto aus.
+# Camera distance in mm. Short distances produce strong keystoning; at 620 mm
+# the top edge visibly fans out. From roughly 1100 mm it reads like a product
+# photograph.
 PRESETS = {
     "hero-left":  dict(yaw=-24, pitch=3, roll=-5, cam_dist=1150, focal=10000),
     "hero-right": dict(yaw=24, pitch=3, roll=5, cam_dist=1150, focal=10000),
@@ -40,7 +40,7 @@ def _gradient(size, cx, cy, colors):
 def render(shot, out=None, device="iphone-16-pro", preset="hero-left",
            size=(1400, 1750), bg="light", env=None, ppm=9.0, ss=3,
            n=768, strict=True, **overrides):
-    """Rendert ein Bild. `shot` ist ein Pfad oder ein PIL-Image."""
+    """Render one image. `shot` is a path or a PIL image."""
     dev = dev_table.get(device)
     cam = dict(PRESETS[preset])
     cam.update({k: v for k, v in overrides.items() if k in cam})
@@ -78,9 +78,9 @@ def render(shot, out=None, device="iphone-16-pro", preset="hero-left",
     canvas.alpha_composite(warp_face(face, quad, size))
 
     if out:
-        # Zielordner anlegen wie `capture` es tut. Ausgabepfade wie
-        # marketing/hero.png sind der Normalfall, wenn das Werkzeug aus einem
-        # fremden Projekt heraus aufgerufen wird.
+        # Create the target directory, the way `capture` does. Output paths
+        # like marketing/hero.png are the normal case when the tool is called
+        # from somebody else's project.
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         if str(out).lower().endswith(".png") and bg == "none":
             canvas.save(out)

@@ -1,8 +1,8 @@
-"""CLI-Verhalten, das nur ausserhalb des Projektordners auffaellt.
+"""CLI behaviour that only shows up outside the project folder.
 
-Der Skill ruft `mockframe` aus dem Projekt des Nutzers auf, nicht aus dem
-mockframe-Repo. Ausgabepfade zeigen dann in Unterordner, die es noch nicht
-gibt. Das darf keinen Traceback geben.
+The skill calls `mockframe` from the user's own project, not from the
+mockframe repo. Output paths then point into subfolders that do not exist yet.
+That must not produce a traceback.
 """
 import pytest
 from PIL import Image
@@ -22,20 +22,20 @@ def shot(tmp_path):
 
 
 def test_creates_missing_output_directory(shot, tmp_path):
-    out = tmp_path / "marketing" / "bilder" / "hero.png"
+    out = tmp_path / "marketing" / "images" / "hero.png"
     assert not out.parent.exists()
 
     main(["render", str(shot), "--auto-device", "-o", str(out)] + SMALL)
 
-    assert out.is_file(), "Ausgabe fehlt, obwohl der Lauf durchging"
+    assert out.is_file(), "output missing even though the run succeeded"
     assert Image.open(out).size == (120, 150)
 
 
 def test_aspect_mismatch_exits_without_writing(shot, tmp_path):
-    """Der Abbruch darf keine halbe Datei hinterlassen."""
+    """The abort must not leave half a file behind."""
     wide = tmp_path / "wide.png"
     Image.new("RGB", (1920, 1080), (30, 30, 30)).save(wide)
-    out = tmp_path / "raus" / "hero.png"
+    out = tmp_path / "out" / "hero.png"
 
     with pytest.raises(SystemExit) as e:
         main(["render", str(wide), "--device", "iphone-16-pro",
@@ -44,11 +44,11 @@ def test_aspect_mismatch_exits_without_writing(shot, tmp_path):
     assert e.value.code != 0
     assert not out.exists()
     assert not out.parent.exists(), \
-        "Abbruch hat ein leeres Verzeichnis hinterlassen"
+        "the abort left an empty directory behind"
 
 
-def test_hdri_synth_schreibt_npy(tmp_path):
-    """Der Skill ruft das ueber uvx, also muss es im Paket liegen."""
+def test_hdri_synth_writes_npy(tmp_path):
+    """The skill calls this through uvx, so it has to ship in the package."""
     import numpy as np
 
     out = tmp_path / "maps" / "studio.npy"

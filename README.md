@@ -1,40 +1,40 @@
 # mockframe
 
-Macht aus einem App-Screenshot ein perspektivisch gerendertes Gerätebild. Kein Browser, keine gekauften 3D-Modelle, keine GPU.
+Turns an app screenshot into a perspective-rendered device image. No browser, no purchased 3D models, no GPU.
 
-<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_light.png" width="420" alt="Gerendertes iPhone 16 Pro mit einem App-Screenshot auf dem Display, leicht nach links gedreht, vor hellem Verlauf">
+<img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_light.png" width="420" alt="Rendered iPhone 16 Pro with an app screenshot on the display, turned slightly left, against a light gradient">
 
 ```bash
-mockframe render heute.png --auto-device --bg light -o hero.png
+uvx mockframe render today.png --auto-device --bg light -o hero.png
 ```
 
-Das Gehäuse entsteht prozedural aus Millimeterangaben und wird mit einem eigenen Software-Rasterizer schattiert. Ein neues Gerät ist deshalb ein Tabelleneintrag, keine Asset-Datei.
+The housing is generated procedurally from millimetre specs and shaded with a software rasteriser written for the job. Adding a device is therefore a table entry, not an asset file.
 
-Version 0.1, 34 Tests grün. Ein Bild in 1400 x 1750 braucht auf einem Apple-Silicon-Mac rund drei bis vier Sekunden.
+Version 0.1, 34 tests passing. A 1400 x 1750 image takes about three to four seconds on an Apple Silicon Mac.
 
-## Warum kein fertiges 3D-Modell
+## Why not just buy a 3D model
 
-Der naheliegende Weg wäre, ein iPhone-Modell zu kaufen und es zu rendern. Drei Gründe dagegen, in dieser Reihenfolge.
+The obvious route would be to buy an iPhone model and render it. Three reasons against, in this order.
 
-**Lizenz.** Modelle von Sketchfab, TurboSquid oder CGTrader sind überwiegend „editorial use only" oder verbieten die Weitergabe im Produkt. Ein Modell in ein Repo zu legen, das andere klonen, ist eine andere Rechtslage als ein Bild damit zu rendern. Prozedurale Geometrie aus öffentlich bekannten Maßen umgeht das Problem, statt es zu verwalten.
+**Licensing.** Models from Sketchfab, TurboSquid or CGTrader are mostly "editorial use only", or they forbid redistribution inside a product. Putting a model into a repo that other people clone is a different legal situation from rendering an image with it. Procedural geometry from publicly known dimensions sidesteps the problem instead of managing it.
 
-**Geometrie.** Ein Telefongehäuse ist ein Rounded Rect, extrudiert entlang eines gekrümmten Kantenprofils. Das sind vierzig Zeilen Code. Ein importiertes Modell bringt Material-Setups, Skalierungsfragen und Dreiecksmüll mit, ohne etwas zu lösen, was hier schwer wäre.
+**Geometry.** A phone housing is a rounded rect extruded along a curved edge profile. That is forty lines of code. An imported model brings material setups, scale questions and triangle soup with it, without solving anything that is hard here.
 
-**Gerätewahl.** Wenn die Geometrie aus Zahlen entsteht, ist ein neues Modell ein Tabelleneintrag. Bei importierten Meshes ist es eine neue Datei, ein neues Material und ein neuer Kalibrierungslauf.
+**Choice of device.** When the geometry comes from numbers, a new model is a table entry. With imported meshes it is a new file, a new material and a new calibration pass.
 
-Was das kostet: der Rasterizer kann genau eine Klasse von Objekten, und Dinge, die ein fertiges Modell mitbringt, fehlen hier noch — Kamerabuckel, Antennenlinien, echte Glasrefraktion. Die Abwägung steht ausführlich in [PROJEKT.md](https://github.com/moOritzl/mockframe/blob/main/PROJEKT.md).
+What that costs: the rasteriser handles exactly one class of object, and things a bought model would have brought along are still missing here — the camera bump, antenna lines, real glass refraction.
 
-## Architektur
+## Architecture
 
 ```mermaid
 graph TD
-    CLI["cli.py — Kommandozeile"]
-    SCENE["scene.py — Komposition, Presets"]
-    GEO["geometry.py — Mesh, Projektion"]
-    RAST["raster.py — Z-Buffer, Culling"]
-    SHADE["shading.py — Material, Umgebungen"]
-    SCR["screen.py — Warp, Aspect-Pruefung"]
-    DEV["devices.py — Geraetetabelle, Kantenprofil"]
+    CLI["cli.py — command line"]
+    SCENE["scene.py — composition, presets"]
+    GEO["geometry.py — mesh, projection"]
+    RAST["raster.py — z-buffer, culling"]
+    SHADE["shading.py — material, environments"]
+    SCR["screen.py — warp, aspect check"]
+    DEV["devices.py — device table, edge profile"]
 
     CLI --> SCENE
     SCENE --> GEO
@@ -46,15 +46,15 @@ graph TD
     SCENE --> DEV
 ```
 
-`devices.py` importiert nichts und wird von allem gelesen. Deshalb ist ein neues Gerät eine Tabellenzeile und keine Codeänderung.
+`devices.py` imports nothing and is read by everything. That is why a new device is a table row rather than a code change.
 
-Zwei Entscheidungen prägen den Rest. Die Glasebene wird bewusst **nicht** mitrasterisiert, sondern separat per Vier-Punkt-Perspektivwarp komponiert: sie ist planar, deshalb ist der Warp exakt und schärfer als eine Texturinterpolation über Dreiecke. Und die Normalen werden analytisch berechnet statt über Nachbarfacetten gemittelt — das ist der Grund, warum auf der schmalen Seitenschiene keine Facettenspuren auftreten.
+Two decisions shape the rest. The glass plane is deliberately **not** rasterised with the housing; it is composited separately through a four-point perspective warp. Being planar, the warp is exact and sharper than interpolating a texture across triangles. And normals are computed analytically rather than averaged from neighbouring facets — that is the reason no faceting shows on the narrow side rail.
 
-Der vollständige Ablauf eines Renderings, inklusive Abbruchzweig bei falschem Seitenverhältnis: [ARCHITECTURE.md](https://github.com/moOritzl/mockframe/blob/main/ARCHITECTURE.md).
+The full flow of a render, including the abort branch on a wrong aspect ratio: [ARCHITECTURE.md](https://github.com/moOritzl/mockframe/blob/main/ARCHITECTURE.md).
 
-## Benutzen
+## Using it
 
-Mit Claude Code — einmalig, danach genügt „mach mir ein Hero-Bild":
+With Claude Code — once, and after that "make me a hero image" is enough:
 
 ```bash
 /plugin marketplace add moOritzl/claude-plugins
@@ -64,23 +64,19 @@ Mit Claude Code — einmalig, danach genügt „mach mir ein Hero-Bild":
 /plugin install mockframe@moritzlenhard
 ```
 
-Ohne Claude Code, oder mit einem anderen Agenten:
+Without Claude Code, or with a different agent:
 
 ```bash
 uvx mockframe render shot.png --auto-device -o hero.png
 ```
 
-`uvx` lädt das Paket beim ersten Aufruf und legt im Projekt nichts ab. Ohne uv:
-`brew install uv` auf macOS, sonst die [Anleitung von
-Astral](https://docs.astral.sh/uv/getting-started/installation/).
+`uvx` fetches the package on first call and leaves nothing in your project. Without uv: `brew install uv` on macOS, otherwise the [instructions from Astral](https://docs.astral.sh/uv/getting-started/installation/).
 
-Das Unterkommando `capture` braucht zusätzlich macOS mit Xcode, alles andere
-läuft plattformunabhängig.
+The `capture` subcommand additionally needs macOS with Xcode; everything else is platform independent.
 
-## Entwicklung
+## Development
 
-Python 3.11 oder neuer. Alles landet in einer venv im Projektordner, nichts im
-System-Python.
+Python 3.11 or newer. Everything lands in a venv inside the project folder, nothing in the system Python.
 
 ```bash
 python3 -m venv .venv
@@ -88,59 +84,52 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-`-e` installiert editierbar, Änderungen an `src/mockframe/` wirken sofort.
-`[dev]` zieht pytest mit; ohne den Zusatz kommen nur die
-Laufzeitabhängigkeiten numpy, Pillow und scipy.
+`-e` installs it editable, so changes to `src/mockframe/` take effect immediately. `[dev]` pulls in pytest; without it you get only the runtime dependencies numpy, Pillow and scipy.
 
-Der Skill ruft bewusst immer `uvx mockframe`, also die veröffentlichte
-Version. Beim Entwickeln deshalb `.venv/bin/mockframe ...` direkt aufrufen.
+The skill deliberately always calls `uvx mockframe`, meaning the published version. When developing, call `.venv/bin/mockframe ...` directly.
 
-## Kommandos
+## Commands
 
-`mockframe` steht hier und im Rest der Datei für den Aufruf, den du oben
-gewählt hast: `uvx mockframe` ohne Installation, `.venv/bin/mockframe` aus dem
-Projektordner, oder das blanke `mockframe` bei aktivierter venv.
+`mockframe` stands here and below for whichever invocation you chose above: `uvx mockframe` with no install, `.venv/bin/mockframe` from the project folder, or a bare `mockframe` with the venv activated.
 
 ```bash
-mockframe devices                                  # Tabelle mit Quellenangabe
+mockframe devices                                  # table with provenance
 mockframe render shot.png --device iphone-16-pro --preset hero-left
 mockframe render shot.png --auto-device --bg dark
-mockframe hdri-synth studio.npy                    # synthetische Environment-Map
-mockframe capture --screens today,history --render   # nur macOS
+mockframe hdri-synth studio.npy                    # synthetic environment map
+mockframe capture --screens today,history --render   # macOS only
 ```
 
-`--auto-device` leitet das Gerät aus der Screenshot-Auflösung ab. 1206 x 2622 ist ein iPhone 16 Pro, und das Werkzeug weiß das.
+`--auto-device` derives the device from the screenshot resolution. 1206 x 2622 is an iPhone 16 Pro, and the tool knows that.
 
-Passt der Screenshot nicht zum Gerät, bricht der Lauf ab statt still zu strecken:
+If the screenshot does not fit the device, the run aborts instead of stretching silently:
 
 ```
-Abbruch: Screenshot 1920x1080 (Verhaeltnis 1.7778) passt nicht zu
-iPhone 16 Pro (Natural Titanium) (erwartet 0.4600).
+Aborted: screenshot 1920x1080 (ratio 1.7778) does not match
+iPhone 16 Pro (Natural Titanium) (expected 0.4600).
 ```
 
-Das ist Absicht. Ein gestrecktes Rendering sieht fast richtig aus, und der Fehler fällt oft erst auf, wenn das Bild schon veröffentlicht ist.
+That is deliberate. A stretched render looks almost right, and the mistake usually surfaces only once the image has been published.
 
 ## HDRI
 
-Die eingebaute Umgebung ist eine Formel aus Gaußkeulen. Sie ist sauber, aber glatt, weil eine Formel keine Struktur hat. Der Wechsel auf eine echte Environment Map ist der größte Qualitätssprung pro Zeile Code, und er ersetzt genau eine Funktion — die Schnittstelle ist `sample(R)`, ein Reflexionsvektor rein, lineare Radianz raus.
+The built-in environment is a formula made of Gaussian lobes. It is clean but smooth, because a formula has no structure. Switching to a real environment map is the largest jump in quality per line of code, and it replaces exactly one function — the interface is `sample(R)`: a reflection vector in, linear radiance out.
 
-| Analytische Studioumgebung | Synthetische HDRI |
+| Analytic studio environment | Synthetic HDRI |
 |---|---|
-| <img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_light.png" width="260" alt="Rendering mit analytischer Studioumgebung, helle Titanschiene"> | <img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_hdri.png" width="260" alt="Dasselbe Rendering mit synthetischer HDRI, dunklere Schiene mit hartem Lichtabriss"> |
-| Standard, keine Datei nötig | `--hdri studio.npy` |
+| <img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_light.png" width="260" alt="Render with the analytic studio environment, bright titanium rail"> | <img src="https://raw.githubusercontent.com/moOritzl/mockframe/main/examples/hero_hdri.png" width="260" alt="The same render with a synthetic HDRI, darker rail with a harder falloff"> |
+| Default, no file needed | `--hdri studio.npy` |
 
-Beide Bilder sind derselbe Aufruf, dasselbe Gerät, dasselbe Preset. Nur die Umgebung unterscheidet sich. Die synthetische Map ist nicht automatisch die schönere Wahl — sie hat einen dunklen Grundton mit einer einzelnen Softbox, was die Schiene kontrastreicher, aber auch härter macht. Sie existiert, um den Sampling-Pfad zu belegen:
+Both images are the same call, the same device, the same preset. Only the environment differs. The synthetic map is not automatically the better-looking choice — it has a dark base tone with a single softbox, which gives the rail more contrast but also a harder edge. It exists to demonstrate the sampling path:
 
 ```bash
 mockframe hdri-synth studio.npy
 mockframe render shot.png --hdri studio.npy
 ```
 
-Für Produktbilder eine echte Studio-HDRI von Poly Haven nehmen, die stehen unter CC0. Für `.exr` oder `.hdr` zusätzlich `pip install -e ".[hdr]"`, die Datei selbst einlesen und an `HDRIEnvironment(array)` geben. Das ist der einzige Weg hier, der eine eigene Installation braucht statt `uvx` — er läuft nicht über die Kommandozeile, sondern im eigenen Python.
+For product images, use a real studio HDRI from Poly Haven; those are CC0. For `.exr` or `.hdr` add `pip install -e ".[hdr]"`, read the file yourself and pass it to `HDRIEnvironment(array)`. This is the one path here that needs an installed copy rather than `uvx` — it does not run through the command line but in your own Python.
 
-Environment Maps sind nicht eingecheckt, `*.npy` ist ignoriert. Die
-synthetische ist 6 MB groß und aus dem Code bitgleich reproduzierbar; ein
-Test hält den Hash fest.
+Environment maps are not checked in, `*.npy` is ignored. The synthetic one is 6 MB and reproducible bit for bit from the code; a test pins the hash.
 
 ## Tests
 
@@ -148,24 +137,24 @@ Test hält den Hash fest.
 pytest -q
 ```
 
-`test_convergence.py` ist der Test, auf den es ankommt. Bei korrekter Interpolation darf das Bild nicht von der Dreieckszahl abhängen. Er existiert, weil im Prototyp die barycentrischen Gewichte um eine Position rotiert zugeordnet waren: `w0` ist die Kantenfunktion für v0 nach v1 und damit das Gewicht von v2, nicht von v1. Der Fehler war im Bild als Leitermuster auf der Seitenschiene deutlich sichtbar, aber Hochfrequenzmetriken fielen dadurch nur von 2,93 auf 2,47. Der Konvergenztest fällt eindeutig durch.
+`test_convergence.py` is the test that matters. With correct interpolation the image must not depend on the triangle count. It exists because in the prototype the barycentric weights were mapped one position out: `w0` is the edge function for v0 to v1 and therefore the weight of v2, not of v1. The bug was plainly visible in the image as a ladder pattern on the side rail, yet high-frequency metrics dropped only from 2.93 to 2.47. The convergence test fails unambiguously.
 
-Bei Renderern ist das generell der Test, der trägt: variiere einen Parameter, der das Ergebnis nicht verändern darf, und prüfe, dass er es nicht tut.
+For renderers this is generally the test that carries: vary a parameter that must not change the result, and check that it does not.
 
-## Genauigkeit der Maße
+## Accuracy of the dimensions
 
-Breite, Höhe und Dicke stammen aus Apples Tech-Specs. Eckradius und Bezelbreite sind nicht offiziell dokumentiert und sind Näherungen. Jeder Tabelleneintrag hat ein `source`-Feld, und ein Test schlägt fehl, wenn es leer ist. Ohne das weiß in drei Monaten niemand mehr, welche Zahl geprüft ist und welche geraten.
+Width, height and thickness come from Apple's tech specs. Corner radius and bezel width are not officially documented and are approximations. Every table entry carries a `source` field, and a test fails if it is empty. Without that, in three months nobody can tell which figure was verified and which one was guessed.
 
-## Stand
+## Status
 
-Fünf Geräte, vier Kamerapresets, vier Hintergründe, analytische Studioumgebung, HDRI-Sampling, Seitenverhältnis-Prüfung, Aufnahme aus dem iOS-Simulator.
+Five devices, four camera presets, four backgrounds, an analytic studio environment, HDRI sampling, an aspect ratio check, and capture from the iOS Simulator.
 
-Was fehlt: Kamerabuckel auf der Rückseite, Antennenlinien, Bodenreflexion, das Duo-Preset. Für das Duo braucht es zuerst den Kamerabuckel, weil dort ein Gerät angeschnitten sichtbar ist.
+Missing: the camera bump on the back, antenna lines, a floor reflection, the duo preset. The duo preset needs the camera bump first, because one device shows up cropped there.
 
-Der Rasterizer ist eine Python-Schleife über Dreiecke. Vektorisierung über Kacheln oder Numba würde die Renderzeit spürbar drücken, ist aber Komfort und kommt deshalb nach der Bildqualität. Die begründete Reihenfolge steht in [PROJEKT.md](https://github.com/moOritzl/mockframe/blob/main/PROJEKT.md).
+The rasteriser is a Python loop over triangles. Vectorising over tiles, or Numba, would cut render time noticeably — but that is comfort, and it comes after image quality.
 
-## Lizenz und Rechtliches
+## License and legal
 
-MIT, siehe [LICENSE](https://github.com/moOritzl/mockframe/blob/main/LICENSE).
+MIT, see [LICENSE](https://github.com/moOritzl/mockframe/blob/main/LICENSE).
 
-[NOTICE](https://github.com/moOritzl/mockframe/blob/main/NOTICE) hält fest, was die Lizenz nicht abdeckt: das Projekt ist nicht mit Apple verbunden, das Repo enthält keine Assets Dritter, und für Bilder, die in den App Store gehen, gelten zusätzlich Apples eigene Marketingvorgaben.
+[NOTICE](https://github.com/moOritzl/mockframe/blob/main/NOTICE) records what the license does not cover: the project is not affiliated with Apple, the repo contains no third-party assets, and images destined for the App Store are additionally subject to Apple's own marketing guidelines.

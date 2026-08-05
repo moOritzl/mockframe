@@ -1,7 +1,7 @@
 {
   "name": "mockframe",
-  "description": "Rendert aus einem App-Screenshot ein perspektivisches Geraetemockup als Produktbild. Prozedurale Gehaeusegeometrie aus Millimeterangaben, eigener Z-Buffer-Rasterizer, keine gekauften 3D-Modelle.",
-  "version": "0.1.0",
+  "description": "Renders an app screenshot into a perspective device mockup, ready to use as a product image. Procedural housing geometry from millimetre specs, its own z-buffer rasteriser, no purchased 3D models.",
+  "version": "0.2.0",
   "author": { "name": "Moritz Lenhard" },
   "license": "MIT",
   "homepage": "https://github.com/moOritzl/mockframe",

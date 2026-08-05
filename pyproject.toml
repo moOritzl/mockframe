@@ -1,7 +1,7 @@
 [project]
 name = "mockframe"
-version = "0.1.0"
-description = "Perspektivische Geraetemockups aus App-Screenshots, prozedural gerendert"
+version = "0.1.1"
+description = "Perspective device mockups from app screenshots, rendered procedurally"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -21,7 +21,7 @@ dependencies = ["numpy>=1.24", "Pillow>=10.0", "scipy>=1.10"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
-# Nur fuer echte .exr/.hdr Environment Maps. Ohne das laufen .npy und .png.
+# Only needed for real .exr/.hdr environment maps. .npy and .png work without.
 hdr = ["imageio>=2.31"]
 
 [project.urls]

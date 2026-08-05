@@ -4,4 +4,4 @@ from .shading import AnalyticStudio, HDRIEnvironment
 
 __all__ = ["render", "PRESETS", "BACKGROUNDS", "DEVICES",
            "AnalyticStudio", "HDRIEnvironment"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"

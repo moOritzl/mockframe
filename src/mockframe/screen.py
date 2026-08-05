@@ -1,8 +1,8 @@
-"""Screenshot auf die Glasebene legen.
+"""Place the screenshot on the glass plane.
 
-Die Glasebene wird bewusst NICHT mitrasterisiert, sondern separat per
-Vier-Punkt-Perspektivwarp komponiert. Sie ist planar, deshalb ist der Warp
-exakt und schaerfer als eine Texturinterpolation ueber Dreiecke.
+The glass plane is deliberately NOT rasterised with the rest. It is composited
+separately through a four-point perspective warp: the plane is planar, so the
+warp is exact and sharper than interpolating a texture across triangles.
 """
 import numpy as np
 from PIL import Image, ImageDraw
@@ -15,19 +15,19 @@ class AspectMismatch(ValueError):
 
 
 def check_aspect(dev, shot_size, tolerance=0.02):
-    """Wirft, wenn der Screenshot nicht zum Geraet passt.
+    """Raise if the screenshot does not match the device.
 
-    Stilles Strecken ist der schlimmste Fehlermodus: das Ergebnis sieht
-    fast richtig aus, und Statusleisten-Text verraet es erst spaet.
+    Stretching silently is the worst failure mode: the result looks almost
+    right, and the status bar text only gives it away once it is too late.
     """
     want = dev["screen"][0] / dev["screen"][1]
     got = shot_size[0] / shot_size[1]
     if abs(want - got) / want > tolerance:
         hits = dev_table.match_by_resolution(shot_size)
-        hint = (" Passt exakt zu: %s." % ", ".join(hits)) if hits else ""
+        hint = (" Exact match: %s." % ", ".join(hits)) if hits else ""
         raise AspectMismatch(
-            "Screenshot %dx%d (Verhaeltnis %.4f) passt nicht zu %s "
-            "(erwartet %.4f).%s"
+            "screenshot %dx%d (ratio %.4f) does not match %s "
+            "(expected %.4f).%s"
             % (shot_size[0], shot_size[1], got, dev["label"], want, hint))
 
 
@@ -56,7 +56,7 @@ def warp(img, quad, canvas):
 
 
 def build_front_face(dev, shot, ppm, sheen=True, strict=True):
-    """Flache Frontflaeche im Geraetekoordinatensystem, spaeter gewarpt."""
+    """Flat front face in device space, warped into place later."""
     if strict:
         check_aspect(dev, shot.size)
 

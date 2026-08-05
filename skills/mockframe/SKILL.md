@@ -1,22 +1,22 @@
 ---
 name: mockframe
-description: Rendert aus einem App-Screenshot ein perspektivisches Geraetemockup als Produktbild. Nutze diesen Skill, wenn jemand ein Hero-Bild, Produktbild, Mockup oder Store-Bild fuer eine iOS-App will, einen Screenshot "in ein iPhone" setzen moechte, nach App-Screenshots im Geraeterahmen fragt, oder Screens direkt aus dem iOS-Simulator aufnehmen und rendern lassen will. NICHT fuer App-Store-Slides mit Headline und Farbverlauf, dafuer gibt es fertige Werkzeuge, und NICHT fuer allgemeines 3D-Rendering.
+description: Renders an app screenshot into a perspective device mockup, ready to use as a product image. Use this skill when someone wants a hero image, product shot, mockup or store image for an iOS app, wants a screenshot placed "inside an iPhone", asks for app screenshots in a device frame, or wants screens captured straight from the iOS Simulator and rendered. NOT for App Store slides with a headline and a gradient background, finished tools exist for that, and NOT for general 3D rendering.
 ---
 
-# Geraetemockup
+# Device mockup
 
-Ruft die CLI auf. Rechne nichts selbst nach, baue keine HTML-Nachbildung eines
-iPhones, und generiere kein Bild mit einem Bildmodell. Das Werkzeug ist
-deterministisch, das Ergebnis reproduzierbar.
+Call the CLI. Do not work anything out yourself, do not build an HTML replica
+of an iPhone, and do not generate the image with an image model. The tool is
+deterministic and the result is reproducible.
 
-## Ablauf
+## How to run it
 
-1. Screenshot-Pfad besorgen. PNG ist der Normalfall, JPEG geht genauso. Liegt
-   keiner vor und der Nutzer ist auf macOS mit Xcode und laufendem Simulator,
-   `capture` anbieten.
-2. `uvx mockframe render <shot> --auto-device` aufrufen. `--auto-device`
-   leitet das Geraet aus der Aufloesung ab und ist fast immer richtig.
-3. Ausgabepfad zurueckmelden.
+1. Get a screenshot path. PNG is the normal case, JPEG works too. If there is
+   none and the user is on macOS with Xcode and a booted Simulator, offer
+   `capture`.
+2. Call `uvx mockframe render <shot> --auto-device`. `--auto-device` derives
+   the device from the resolution and is almost always right.
+3. Report the output path back.
 
 ```bash
 uvx mockframe devices
@@ -24,67 +24,67 @@ uvx mockframe render shot.png --auto-device --preset hero-left --bg light -o her
 uvx mockframe capture --screens today,history --render
 ```
 
-Ausgabepfade sind relativ zum aktuellen Arbeitsverzeichnis. Das Bild landet im
-Projekt des Nutzers, und uvx legt dort sonst nichts ab.
+Output paths are relative to the current working directory. The image lands in
+the user's project, and uvx leaves nothing else behind there.
 
-## Erster Aufruf
+## First call
 
-uvx laedt mockframe beim ersten Mal aus PyPI, mit numpy, Pillow und scipy
-zusammen 30 bis 60 MB je nach Plattform. Das dauert zehn bis dreissig Sekunden
-und ist danach gecached. Sag es vorher an, sonst wirkt der Aufruf wie ein
-Haenger.
+On the first run uvx downloads mockframe from PyPI along with numpy, Pillow
+and scipy, 30 to 60 MB depending on the platform. That takes ten to thirty
+seconds and is cached afterwards. Say so beforehand, otherwise the call looks
+like it has hung.
 
-Fehlt uv, nenne dem Nutzer den Befehl und hoere auf. Installiere es nicht
-selbst: auf macOS `brew install uv`, sonst die Anleitung auf docs.astral.sh/uv.
+If uv is missing, give the user the command and stop. Do not install it
+yourself: `brew install uv` on macOS, otherwise the instructions at
+docs.astral.sh/uv.
 
-## Preset waehlen
+## Choosing a preset
 
-`hero-left` ist der Standard und passt fuer Website-Header und Blogbilder.
-`hero-right` spiegelt das, sinnvoll wenn im Layout links Text steht.
-`flat` ist frontal, fuer Dokumentation und Changelogs.
-`tilt-hard` ist ein staerkerer Winkel, wirkt dynamischer und zeigt mehr
-Seitenschiene, verzerrt den Screeninhalt aber sichtbar. Nicht nehmen, wenn im
-Screenshot Text gelesen werden soll.
+`hero-left` is the default and suits website headers and blog images.
+`hero-right` mirrors it, useful when the layout puts text on the left.
+`flat` is head-on, for documentation and changelogs.
+`tilt-hard` is a steeper angle. It looks more dynamic and shows more of the
+side rail, but it visibly distorts the screen content. Do not pick it when
+text in the screenshot is meant to be read.
 
-Hintergruende: `light`, `dark`, `warm`, `none`. Bei `none` kommt PNG mit
-Transparenz, gut zum Weiterverarbeiten.
+Backgrounds: `light`, `dark`, `warm`, `none`. With `none` you get a PNG with
+transparency, which is good for further compositing.
 
-## Seitenverhaeltnis
+## Aspect ratio
 
-Passt der Screenshot nicht zum Geraet, bricht das Werkzeug ab. Das ist
-Absicht. Ein gestrecktes Rendering sieht fast richtig aus, und der Fehler
-faellt oft erst auf, wenn das Bild schon veroeffentlicht ist.
+If the screenshot does not match the device, the tool aborts. That is
+deliberate. A stretched render looks almost right, and the mistake usually
+surfaces only once the image has been published.
 
-Bei einem Abbruch: erst `--auto-device` versuchen, dann pruefen, ob der
-Screenshot wirklich vom behaupteten Geraet stammt. `--allow-stretch` gibt es,
-ist aber selten die richtige Antwort. Wenn du es vorschlaegst, sag dazu, dass
-das Bild dadurch verzerrt wird.
+On an abort: try `--auto-device` first, then check whether the screenshot
+really came from the device it claims. `--allow-stretch` exists but is rarely
+the right answer. If you suggest it, say that it distorts the image.
 
 ## HDRI
 
-Ohne `--hdri` wird eine analytische Studioumgebung benutzt. Die ist sauber,
-aber die Reflexion auf der Metallschiene wirkt glatt. Liegt eine Equirect-Map
-im Projekt, mit `--hdri pfad.npy` nehmen, das sieht deutlich besser aus.
+Without `--hdri` the tool uses an analytic studio environment. It is clean, but
+the reflection on the metal rail looks smooth. If an equirect map is available
+in the project, pass it with `--hdri path.npy` — that looks considerably
+better.
 
-Ist keine da und der Nutzer will bessere Qualitaet: auf Poly Haven hinweisen
-(CC0). Als Zwischenloesung erzeugt das Werkzeug selbst eine synthetische Map:
+If there is none and the user wants better quality, point them at Poly Haven
+(CC0). As a stopgap the tool generates a synthetic map itself:
 
 ```bash
 uvx mockframe hdri-synth studio.npy
 ```
 
-Sag dazu, dass die synthetische Map die Schiene kontrastreicher, aber auch
-haerter macht. Sie ist nicht automatisch die schoenere Wahl.
+Say that the synthetic map gives the rail more contrast but also a harder
+falloff. It is not automatically the better-looking choice.
 
-## Mehrere Screens
+## Multiple screens
 
-Nacheinander rendern, gleiches Preset und gleicher Hintergrund fuer alle,
-sonst wirkt der Satz zusammengewuerfelt. Ein Bild dauert einige Sekunden,
-also bei mehr als fuenf Screens vorher ansagen, wie lange es dauert.
+Render them one after another, same preset and same background for all of
+them, otherwise the set looks thrown together. One image takes a few seconds,
+so past five screens say up front how long it will take.
 
-## Was dieser Skill nicht macht
+## What this skill does not do
 
-Keine Headlines, keine Farbverlaufskacheln, keine Store-Slide-Reihenfolge.
-Fragt jemand nach kompletten App-Store-Screenshots mit Text, sag, dass dieses
-Werkzeug die Geraeterenderings liefert und die Slides woanders zusammengebaut
-werden.
+No headlines, no gradient tiles, no App Store slide ordering. If somebody asks
+for complete App Store screenshots with text, say that this tool produces the
+device renders and that the slides get assembled elsewhere.

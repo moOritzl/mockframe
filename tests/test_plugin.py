@@ -1,7 +1,7 @@
-"""Haelt Skill und Plugin-Manifest gegen den Code konsistent.
+"""Keeps the skill and the plugin manifest honest against the code.
 
-Der Skill wird auf fremden Rechnern ausgefuehrt. Fehler darin fallen lokal
-per Definition nicht auf, weil lokal alles existiert. Deshalb Tests.
+The skill runs on other people's machines. Mistakes in it cannot fail locally
+by definition, because locally everything it names exists. Hence these tests.
 """
 import json
 import re
@@ -20,131 +20,129 @@ def _text():
     return SKILL.read_text(encoding="utf-8")
 
 
-def _abschnitt(text, ueberschrift):
-    """Inhalt zwischen einer ##-Ueberschrift und der naechsten.
+def _section(text, heading):
+    """Everything between a ## heading and the next one.
 
-    Kennt keine Code-Fences: eine mit `## ` beginnende Zeile innerhalb
-    eines ```-Blocks wuerde den Abschnitt vorzeitig beenden. Fuer diese
-    Datei unkritisch, beim Erweitern beachten.
+    Knows nothing about code fences: a line starting with `## ` inside a
+    ```-block would end the section early. Harmless for this file, worth
+    remembering when extending it.
     """
-    m = re.search(r"^## %s\n(.*?)(?=^## |\Z)" % re.escape(ueberschrift),
+    m = re.search(r"^## %s\n(.*?)(?=^## |\Z)" % re.escape(heading),
                   text, re.M | re.S)
-    assert m, "Abschnitt '%s' fehlt in der SKILL.md" % ueberschrift
+    assert m, "section '%s' is missing from SKILL.md" % heading
     return m.group(1)
 
 
-def _codezeilen(text):
-    """Nur Zeilen innerhalb von ```-Bloecken. Prosa ruft nichts auf."""
-    zeilen, drin = [], False
-    for z in text.splitlines():
-        if z.lstrip().startswith("```"):
-            drin = not drin
+def _code_lines(text):
+    """Only lines inside ```-blocks. Prose does not invoke anything."""
+    lines, inside = [], False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            inside = not inside
             continue
-        if drin:
-            zeilen.append(z)
-    return zeilen
+        if inside:
+            lines.append(line)
+    return lines
 
 
-def test_frontmatter_vollstaendig():
+def test_frontmatter_is_complete():
     m = re.match(r"^---\n(.*?)\n---\n", _text(), re.S)
-    assert m, "SKILL.md hat kein Frontmatter"
+    assert m, "SKILL.md has no frontmatter"
     fm = m.group(1)
     assert re.search(r"^name: *mockframe *$", fm, re.M), \
-        "name fehlt oder heisst nicht mockframe"
-    assert re.search(r"^description: *\S", fm, re.M), "description fehlt"
+        "name is missing, or is not mockframe"
+    assert re.search(r"^description: *\S", fm, re.M), "description is missing"
 
 
-def test_keine_maschinenspezifischen_pfade():
-    """Regressionstest fuer genau den Fehler, den dieses Vorhaben behebt."""
+def test_no_machine_specific_paths():
+    """Regression test for exactly the bug this whole effort fixed."""
     text = _text()
-    treffer = [p for p in ("/Users/", "~/", "PycharmProjects") if p in text]
-    assert not treffer, (
-        "Maschinenspezifischer Pfad in der SKILL.md: %s. Der Skill laeuft "
-        "auf fremden Rechnern, dort existiert er nicht." % treffer)
+    hits = [p for p in ("/Users/", "~/", "PycharmProjects") if p in text]
+    assert not hits, (
+        "machine-specific path in SKILL.md: %s. The skill runs on other "
+        "people's machines, where it does not exist." % hits)
 
 
-def test_jedes_preset_ist_dokumentiert():
-    abschnitt = _abschnitt(_text(), "Preset waehlen")
-    fehlend = [k for k in list(PRESETS) + list(BACKGROUNDS)
-               if "`%s`" % k not in abschnitt]
-    assert not fehlend, (
-        "Nicht im Abschnitt 'Preset waehlen' dokumentiert: %s. Eine "
-        "Erwaehnung anderswo im Text erklaert dem Agenten nichts." % fehlend)
+def test_every_preset_is_documented():
+    section = _section(_text(), "Choosing a preset")
+    missing = [k for k in list(PRESETS) + list(BACKGROUNDS)
+               if "`%s`" % k not in section]
+    assert not missing, (
+        "not documented in 'Choosing a preset': %s. A mention somewhere else "
+        "in the file explains nothing to the agent." % missing)
 
 
-def test_presetabschnitt_nennt_nichts_erfundenes():
-    """Die Gegenrichtung: kein Name im Abschnitt, den der Code nicht kennt."""
-    bekannt = set(PRESETS) | set(BACKGROUNDS)
-    genannt = set(re.findall(r"`([a-z][a-z-]*)`",
-                             _abschnitt(_text(), "Preset waehlen")))
-    unbekannt = sorted(genannt - bekannt)
-    assert not unbekannt, (
-        "Im Abschnitt 'Preset waehlen' genannt, aber im Code nicht "
-        "vorhanden: %s. Der Abschnitt ist eine reine Vokabelliste. "
-        "Kleingeschriebene Begriffe in Backticks liest dieser Test als "
-        "Preset- oder Hintergrundnamen; alles andere gehoert in einen "
-        "anderen Abschnitt. Flags mit fuehrendem Strich sind ausgenommen."
-        % unbekannt)
+def test_preset_section_invents_nothing():
+    """The other direction: no name in the section the code does not know."""
+    known = set(PRESETS) | set(BACKGROUNDS)
+    named = set(re.findall(r"`([a-z][a-z-]*)`",
+                           _section(_text(), "Choosing a preset")))
+    unknown = sorted(named - known)
+    assert not unknown, (
+        "named in 'Choosing a preset' but absent from the code: %s. That "
+        "section is a pure vocabulary list. This test reads any lowercase "
+        "backticked word there as a preset or background name; anything else "
+        "belongs in another section. Flags with a leading dash are exempt."
+        % unknown)
 
 
-def test_skill_ruft_ueber_uvx():
-    """Genau ein Aufrufweg. Ein nackter Aufruf waere ein zweiter.
+def test_skill_always_calls_through_uvx():
+    """Exactly one way to invoke. A bare call would be a second one.
 
-    Geprueft werden nur Codezeilen. In Prosa steht der Name des Werkzeugs
-    haeufig am Zeilenanfang, ohne dass dort etwas aufgerufen wird.
+    Only code lines are checked. In prose the tool's name often starts a
+    wrapped line without anything being invoked there.
     """
     text = _text()
     assert "uvx mockframe" in text
-    for zeile in _codezeilen(text):
-        for treffer in re.finditer(r"\bmockframe\b", zeile):
-            davor = zeile[:treffer.start()].rstrip()
-            assert davor.endswith("uvx"), (
-                "Aufruf ohne uvx in einer Codezeile der SKILL.md: %r. Auf "
-                "fremden Rechnern liegt mockframe nicht im PATH."
-                % zeile.strip())
+    for line in _code_lines(text):
+        for hit in re.finditer(r"\bmockframe\b", line):
+            before = line[:hit.start()].rstrip()
+            assert before.endswith("uvx"), (
+                "call without uvx in a code line of SKILL.md: %r. On other "
+                "people's machines mockframe is not on PATH." % line.strip())
 
 
-def test_plugin_manifest_ist_vollstaendig():
-    """Die Plugin-Version zaehlt unabhaengig von der Version in pyproject.
+def test_plugin_manifest_is_complete():
+    """The plugin version counts independently of the one in pyproject.
 
-    Sie steigt, wenn sich der Text der SKILL.md aendert, nicht wenn das Paket
-    ein Release bekommt. Dass beide gerade 0.1.0 sind, ist Zufall.
+    It rises when the text of SKILL.md changes, not when the package gets a
+    release. Any moment where both happen to agree is coincidence.
     """
     d = json.loads(PLUGIN.read_text(encoding="utf-8"))
 
     assert d["name"] == "mockframe"
-    # Dreiteilig ist Projektregel, keine Vorgabe von Claude Code: das laedt
-    # jede nichtleere Zeichenkette. Ein Suffix wie 0.1.0rc1 wuerde die
-    # Reihenfolge zweier Plugin-Versionen mehrdeutig machen.
+    # Three parts is a project rule, not a Claude Code requirement: it loads
+    # any non-empty string. A suffix like 0.1.0rc1 would make the ordering of
+    # two plugin versions ambiguous.
     assert re.match(r"^\d+\.\d+\.\d+$", d["version"]), \
-        "Version muss dreiteilig sein (Projektregel)"
+        "version must have three parts (project rule)"
     assert d["description"].strip()
     assert d["license"] == "MIT"
 
 
-def test_manifest_zeigt_auf_das_richtige_repo():
-    """Ein Tippfehler hier zerlegt jede Installation, ohne lokal aufzufallen."""
+def test_manifest_points_at_the_right_repo():
+    """A typo here breaks every install without ever failing locally."""
     d = json.loads(PLUGIN.read_text(encoding="utf-8"))
-    erwartet = "https://github.com/moOritzl/mockframe"
+    expected = "https://github.com/moOritzl/mockframe"
 
-    assert d["homepage"] == erwartet
-    assert d["repository"] == erwartet
+    assert d["homepage"] == expected
+    assert d["repository"] == expected
 
 
-def test_paketname_und_kommando_passen_zum_skill():
-    """Ein umbenanntes Paket macht jedes `uvx mockframe` im Skill falsch.
+def test_package_name_and_command_match_the_skill():
+    """Renaming the package makes every `uvx mockframe` in the skill wrong.
 
-    Der Skill nennt das Kommando als Zeichenkette. Wird `[project] name` oder
-    der Eintrag in `[project.scripts]` geaendert, faellt das nirgends auf:
-    lokal laeuft weiter die editierbare Installation, und der Skill zeigt auf
-    ein Paket, das es unter dem Namen nicht mehr gibt.
+    The skill names the command as a plain string. Change `[project] name` or
+    the entry in `[project.scripts]` and nothing notices: locally the editable
+    install keeps working, while the skill points at a package that no longer
+    exists under that name.
     """
     pp = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))
     name = pp["project"]["name"]
 
     assert name == json.loads(PLUGIN.read_text(encoding="utf-8"))["name"], \
-        "Paketname und Plugin-Name laufen auseinander"
+        "package name and plugin name have drifted apart"
     assert name in pp["project"]["scripts"], \
-        "Das Paket definiert kein Kommando mit seinem eigenen Namen"
+        "the package defines no command under its own name"
     assert "uvx %s" % name in _text(), \
-        "Die SKILL.md ruft ein anderes Kommando als das Paket bereitstellt"
+        "SKILL.md invokes a different command than the package provides"

@@ -6,29 +6,34 @@ build/
 dist/
 *.egg-info/
 
-# Virtuelle Umgebungen. Das Projekt wird ausschliesslich in einer venv
-# installiert, nie ins System- oder Anaconda-Python.
+# Virtual environments. The project is only ever installed into a venv, never
+# into the system or Anaconda Python.
 .venv/
 venv/
 env/
 
-# IDE und Betriebssystem
+# IDE and operating system
 .idea/
 .vscode/
 .DS_Store
 
-# Gerenderte Ausgaben und Rohaufnahmen
+# Rendered output and raw captures
 out/
 shots/
 
-# Environment Maps. Echte HDRIs sind gross und stammen von Poly Haven,
-# gehoeren also nicht ins Repo. examples/studio.npy ist 6 MB und mit
-# `mockframe hdri-synth examples/studio.npy` bitgleich
-# reproduzierbar, deshalb ebenfalls nicht eingecheckt.
+# Environment maps. Real HDRIs are large and come from Poly Haven, so they do
+# not belong in the repo. examples/studio.npy is 6 MB and reproducible bit for
+# bit with `mockframe hdri-synth examples/studio.npy`, so it is not checked in
+# either.
 *.hdr
 *.exr
 *.npy
 
-# Beispielbilder bleiben klein und werden bewusst eingecheckt, damit ohne
-# eigenen Renderlauf sichtbar ist, was das Werkzeug liefert.
+# Example images stay small and are checked in deliberately, so that what the
+# tool produces is visible without running a render first.
 !examples/*.png
+
+# Internal planning notes. Kept locally, not published: this is a working
+# document about where the project is going, not documentation for anyone
+# arriving at the repo.
+PROJEKT.md

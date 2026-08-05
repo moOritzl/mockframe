@@ -1,23 +1,22 @@
-"""Material und Umgebungsbeleuchtung.
+"""Material and environment lighting.
 
-Zwei austauschbare Umgebungen mit identischer Schnittstelle:
+Two interchangeable environments behind one interface:
 
-  AnalyticStudio  - Gausskeulen, keine Datei noetig, Standard.
-  HDRIEnvironment - samplet eine Equirect-Map. Das ist der groesste
-                    Qualitaetssprung pro Zeile Code, siehe PROJEKT.md.
+  AnalyticStudio  - Gaussian lobes, no file needed, the default.
+  HDRIEnvironment - samples an equirect map. This is the largest jump in
+                    quality per line of code in the project.
 
-Beide implementieren `sample(R)`, wobei R (...,3) normierte Reflexionsvektoren
-im Kameraraum sind, und liefern (...,3) lineare Radianz.
+Both implement `sample(R)`, where R is (...,3) normalised reflection vectors in
+camera space, and both return (...,3) linear radiance.
 """
 import numpy as np
 
 
 class AnalyticStudio:
-    """Softbox links, Fill rechts, obere Leiste, Bodenaufheller.
+    """Softbox left, fill right, a top strip, and a floor bounce.
 
-    Sieht sauber aus, aber glatt: eine Formel hat keine Struktur, deshalb
-    wirkt die Reflexion leblos. Fuer echte Produktbilder HDRIEnvironment
-    nehmen.
+    Clean but smooth: a formula has no structure, so the reflection looks
+    lifeless. Use HDRIEnvironment for real product shots.
     """
 
     name = "analytic-studio"
@@ -34,19 +33,19 @@ class AnalyticStudio:
 
 
 class HDRIEnvironment:
-    """Equirect-Map, bilinear gesamplet.
+    """Equirect map, sampled bilinearly.
 
-    Erwartet ein Array (H, W, 3) in linearer Radianz. Laden:
+    Expects an (H, W, 3) array of linear radiance. Loading:
 
         HDRIEnvironment.from_npy("studio.npy")     # float32, linear
-        HDRIEnvironment.from_image("studio.png")   # LDR, wird de-gammat
+        HDRIEnvironment.from_image("studio.png")   # LDR, de-gamma'd
 
-    Fuer echtes HDR .exr oder .hdr `pip install imageio` und
-    imageio.imread selbst aufrufen, dann `HDRIEnvironment(array)`.
-    Poly Haven liefert Studio-Maps unter CC0.
+    For true HDR .exr or .hdr, `pip install imageio`, call imageio.imread
+    yourself and pass the array to `HDRIEnvironment(array)`. Poly Haven
+    publishes studio maps under CC0.
 
-    Konvention: u laeuft von -pi bis +pi um die y-Achse, v von oben (+y)
-    nach unten. Wer eine Map gespiegelt sieht, dreht `yaw`.
+    Convention: u runs from -pi to +pi around the y axis, v from the top (+y)
+    downward. If a map comes out mirrored, turn `yaw`.
     """
 
     name = "hdri"
@@ -54,7 +53,7 @@ class HDRIEnvironment:
     def __init__(self, array, yaw=0.0, intensity=1.0):
         self.map = np.asarray(array, np.float32)
         if self.map.ndim != 3 or self.map.shape[2] < 3:
-            raise ValueError("Equirect-Map muss (H, W, 3) sein, ist %r"
+            raise ValueError("equirect map must be (H, W, 3), got %r"
                              % (self.map.shape,))
         self.map = self.map[:, :, :3]
         self.yaw = float(yaw)
@@ -68,7 +67,7 @@ class HDRIEnvironment:
     def from_image(cls, path, **kw):
         from PIL import Image
         a = np.asarray(Image.open(path).convert("RGB"), np.float32) / 255.0
-        return cls(a ** 2.2, **kw)   # sRGB -> linear, grob
+        return cls(a ** 2.2, **kw)   # sRGB -> linear, roughly
 
     def sample(self, R):
         x, y, z = R[..., 0], R[..., 1], R[..., 2]
@@ -90,11 +89,11 @@ class HDRIEnvironment:
 
 
 def shade_metal(N, V, base, env=None):
-    """N: Normalen (...,3). V: Blickrichtung Oberflaeche->Kamera, normiert.
+    """N: normals (...,3). V: surface->camera direction, normalised.
 
-    Kein PBR, sondern ein Spiegel mit Fresnel-Gewichtung. Fuer eine polierte
-    Titankante ist das nah genug; fuer matte Materialien braeuchte es eine
-    vorgefilterte Map pro Rauheitsstufe.
+    Not PBR, but a mirror with Fresnel weighting. Close enough for a polished
+    titanium edge; matte materials would need a prefiltered map per roughness
+    level.
     """
     env = env or AnalyticStudio()
     ndv = np.clip((N * V).sum(-1, keepdims=True), 0, 1)

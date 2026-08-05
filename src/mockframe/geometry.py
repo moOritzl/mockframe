@@ -1,10 +1,9 @@
-"""Prozedurales Gehaeuse-Mesh und Kameraprojektion.
+"""Procedural housing mesh and camera projection.
 
-Das Gehaeuse ist ein Rounded Rect, extrudiert entlang des Kantenprofils aus
-devices.EDGE_PROFILE. Normalen werden ANALYTISCH berechnet, nicht ueber
-Nachbarfacetten gemittelt. Das ist der Grund, warum keine Facettenspuren auf
-der Seitenschiene auftreten, und es ist der Grund, warum test_convergence
-gruen ist.
+The housing is a rounded rect extruded along the edge profile in
+devices.EDGE_PROFILE. Normals are computed ANALYTICALLY, not averaged from
+neighbouring facets. That is why no faceting shows on the side rail, and it is
+why test_convergence passes.
 """
 import numpy as np
 from scipy.interpolate import PchipInterpolator
@@ -13,10 +12,10 @@ from . import devices as dev_table
 
 
 def rounded_rect_ring(w, h, r, n=768):
-    """n Punkte um ein Rounded Rect plus die exakte 2D-Aussennormale je Punkt.
+    """n points around a rounded rect, plus the exact 2D outward normal each.
 
-    Rueckgabe: (pts (n,2), normals (n,2)). Reihenfolge ist konsistent ueber
-    alle Ringe, damit sich benachbarte Ringe zu Quads vernaehen lassen.
+    Returns (pts (n,2), normals (n,2)). The ordering is consistent across all
+    rings so that neighbouring rings can be stitched into quads.
     """
     hw, hh = w / 2 - r, h / 2 - r
     per = n // 8
@@ -46,13 +45,13 @@ def rounded_rect_ring(w, h, r, n=768):
 
 
 def build_chassis(dev, n=768, stations=40):
-    """Mesh des Gehaeuses.
+    """Mesh of the housing.
 
-    Rueckgabe: verts (V,3) in mm, faces (F,3), normals (V,3).
+    Returns verts (V,3) in mm, faces (F,3), normals (V,3).
 
-    Das Kantenprofil wird per PCHIP auf `stations` Stuetzstellen interpoliert.
-    PCHIP statt Spline, weil es nicht ueberschwingt: die flache Schiene soll
-    flach bleiben.
+    The edge profile is interpolated onto `stations` stations with PCHIP.
+    PCHIP rather than a spline because it does not overshoot: the flat rail
+    has to stay flat.
     """
     prof = np.array(dev_table.EDGE_PROFILE, float)
     u = np.linspace(0, 1, len(prof))
@@ -63,9 +62,9 @@ def build_chassis(dev, n=768, stations=40):
     dd = d_of.derivative()(uu)
     dz = z_of.derivative()(uu) * dev["t"]
 
-    # Aussennormale in der (radial, z)-Ebene steht senkrecht auf der
-    # Profiltangente. Radial waechst nach aussen, der Einzug nach innen,
-    # daher (dz, dd) und nicht (dz, -dd).
+    # In the (radial, z) plane the outward normal is perpendicular to the
+    # profile tangent. Radius grows outward while the inset grows inward,
+    # hence (dz, dd) and not (dz, -dd).
     nr, nz = dz, dd
     ln = np.hypot(nr, nz)
     nr, nz = nr / ln, nz / ln
@@ -103,10 +102,11 @@ def rot_matrix(yaw, pitch, roll):
 
 
 def project(P3, M, cam_dist, focal, cx, cy):
-    """Lochkamera. Rueckgabe (N,3): x_px, y_px, z_kamera.
+    """Pinhole camera. Returns (N,3): x_px, y_px, z_camera.
 
-    Die Bild-y-Achse zeigt nach unten, deshalb das Minus. Genau daher winden
-    Vorderflaechen im Bildraum POSITIV, was raster.py beim Culling annimmt.
+    The image y axis points down, hence the minus sign. That is exactly why
+    front faces wind POSITIVELY in image space, which raster.py relies on when
+    culling.
     """
     P = np.asarray(P3, float) @ M.T
     P[:, 2] += cam_dist
@@ -116,7 +116,7 @@ def project(P3, M, cam_dist, focal, cx, cy):
 
 
 def face_quad(dev, z_local, M, cam_dist, focal, cx, cy, inset=0.0):
-    """Die vier Ecken der Geraeteflaeche auf Hoehe z_local, als Bildkoordinaten."""
+    """The four corners of the device face at z_local, in image coordinates."""
     hw = dev["w"] / 2 - inset
     hh = dev["h"] / 2 - inset
     pts = np.array([[-hw, hh, z_local], [hw, hh, z_local],

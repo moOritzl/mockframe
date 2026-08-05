@@ -1,5 +1,5 @@
-"""Stilles Strecken ist der schlimmste Fehlermodus: das Ergebnis sieht fast
-richtig aus. Deshalb muss der Mismatch hart fehlschlagen."""
+"""Stretching silently is the worst failure mode: the result looks almost
+right. That is why a mismatch has to fail hard."""
 import pytest
 from PIL import Image
 
@@ -17,7 +17,7 @@ def test_wrong_aspect_raises():
 
 
 def test_error_message_is_actionable():
-    """Die Meldung muss Groesse, Verhaeltnis und Zielgeraet nennen."""
+    """The message has to name the size, the ratio and the target device."""
     with pytest.raises(AspectMismatch) as e:
         check_aspect(dev_table.get("iphone-16-pro"), (750, 1334))
     msg = str(e.value)
@@ -25,10 +25,9 @@ def test_error_message_is_actionable():
 
 
 def test_error_suggests_a_matching_device(monkeypatch):
-    """Passt die Aufloesung exakt zu einem anderen Geraet, wird es genannt.
+    """If the resolution matches another device exactly, name it.
 
-    Alle aktuellen Eintraege sind 19.5:9, deshalb braucht es hier ein
-    kuenstliches 4:3-Geraet.
+    Every current entry is 19.5:9, so this needs an artificial 4:3 device.
     """
     fake = dict(dev_table.DEVICES["iphone-16-pro"])
     fake.update(screen=(1536, 2048), label="Fake Pad")
