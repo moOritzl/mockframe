@@ -115,6 +115,55 @@ def project(P3, M, cam_dist, focal, cx, cy):
                      P[:, 2]], 1)
 
 
+def crop_camera(P, rect, W, cx, cy, focal, aspect=None):
+    """Turn a crop rect into a zoomed camera. Returns (size, cx, cy, focal, z).
+
+    `P` is the silhouette already projected at the base camera. `rect` is
+    (x0, y0, x1, y1) as fractions, and the two axes are NOT measured the same
+    way: y selects a band off the full silhouette, x is measured against the
+    device's extent WITHIN that band.
+
+    Measuring x against the full bounding box looks equivalent and is not. Yaw
+    and roll push the top of the phone away from the horizontal middle of the
+    whole device, so a full-width band crop would leave dead space on one side
+    and clip tight on the other.
+
+    Values outside 0..1 are how a rect asks for air around the phone. With
+    `aspect` (width / height) the rect grows about its centre to reach that
+    ratio, so an explicit output height never stretches the image.
+    """
+    P = np.asarray(P, float)
+    ys = P[:, 1]
+    by0, bh = ys.min(), ys.max() - ys.min()
+    y0, y1 = by0 + rect[1] * bh, by0 + rect[3] * bh
+
+    band = P[(ys >= y0) & (ys <= y1)]
+    if not len(band):
+        raise ValueError("crop rect %r selects no part of the device" % (rect,))
+    bx0 = band[:, 0].min()
+    bw = band[:, 0].max() - bx0
+    x0, x1 = bx0 + rect[0] * bw, bx0 + rect[2] * bw
+
+    if x1 <= x0 or y1 <= y0:
+        raise ValueError("crop rect %r is empty; x0 < x1 and y0 < y1 required"
+                         % (rect,))
+
+    if aspect:
+        cw, ch = x1 - x0, y1 - y0
+        if cw / ch > aspect:
+            g = (cw / aspect - ch) / 2
+            y0, y1 = y0 - g, y1 + g
+        else:
+            g = (ch * aspect - cw) / 2
+            x0, x1 = x0 - g, x1 + g
+
+    # Plain floats, not numpy scalars: these reach PIL, which type-checks the
+    # blur radius against a tuple and raises on an ndarray comparison.
+    z = float(W / (x1 - x0))
+    return ((int(W), int(round((y1 - y0) * z))),
+            float((cx - x0) * z), float((cy - y0) * z), float(focal * z), z)
+
+
 def face_quad(dev, z_local, M, cam_dist, focal, cx, cy, inset=0.0):
     """The four corners of the device face at z_local, in image coordinates."""
     hw = dev["w"] / 2 - inset

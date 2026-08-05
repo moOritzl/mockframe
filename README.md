@@ -96,11 +96,28 @@ The skill deliberately always calls `uvx mockframe`, meaning the published versi
 mockframe devices                                  # table with provenance
 mockframe render shot.png --device iphone-16-pro --preset hero-left
 mockframe render shot.png --auto-device --bg dark
+mockframe render shot.png --auto-device --zoom top   # close up on the top
 mockframe hdri-synth studio.npy                    # synthetic environment map
 mockframe capture --screens today,history --render   # macOS only
 ```
 
 `--auto-device` derives the device from the screenshot resolution. 1206 x 2622 is an iPhone 16 Pro, and the tool knows that.
+
+## Close-ups
+
+`--zoom top` and `--zoom bottom` frame one end of the device — a navigation bar, a tab bar, a primary action. The crop sets the aspect ratio, so the output is a wide banner rather than the usual portrait image, and `--width` sets its resolution.
+
+This is a camera change, not a crop of a finished render: the focal length scales and the principal point shifts, so the perspective and the reflections on the rail stay correct and the full output resolution is used.
+
+`--crop x0,y0,x1,y1` takes a custom rect as fractions of the device. The two axes are measured differently, which matters: `y` selects a band off the whole device, and `x` is measured against the device's width *within that band*. Under yaw and roll the top of the phone does not sit at the horizontal middle of the whole device, so measuring against the full outline would leave dead space on one side. Values outside `0..1` add air around the phone.
+
+A tighter crop magnifies the screenshot. Both named zooms stay at native sharpness, but past roughly 2x there is no more detail in the source — lower `--width` to get it back, since half the width is half the magnification for the same framing.
+
+There is no corner preset on purpose. A corner shot shows the chassis and almost none of the app, and this tool exists to present a screenshot.
+
+## Transparency
+
+`--bg none` writes an RGBA PNG with the contact shadow kept in the alpha channel, so the cutout sits on whatever it is composited onto instead of floating above it. It needs a PNG output; the run aborts on a JPEG rather than silently filling the transparency with black.
 
 If the screenshot does not fit the device, the run aborts instead of stretching silently:
 

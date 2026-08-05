@@ -184,9 +184,14 @@ triggers it.
 
 The body is rasterised into a canvas padded by however far the silhouette
 actually leaves the frame, capped at the blur's reach (`3 * blur_r`), and both
-body and shadow are cropped back afterwards. The padding computes to 0 px at
-zoom 1, so existing renders and existing cost are untouched. It measured 173 px
-at 1.69x.
+body and shadow are cropped back afterwards.
+
+The padding is 0 whenever the silhouette is inside the frame, which is the case
+at the default framing, so normal renders keep their cost and their output. It
+is **not** keyed on zoom: the device projects to a fixed ~678x1357 px, so a
+small custom `--width`/`--height` is also overflowed and also pads. That is
+correct — the artefact depends on clipping, not on zooming — but it means the
+test for it has to render at the default size, not at a fast small one.
 
 ## Feature 4 — housing/glass seam (bug found while prototyping)
 
@@ -203,8 +208,10 @@ overlap stays about one pixel at any zoom and on any device. It hides under the
 near-black bezel.
 
 **Known consequence:** growing the quad resamples the whole glass area by a
-sub-pixel offset. 4.7% of screen-area pixels change, median delta 23. Visually
-identical, not byte-identical. The distribution spec of 2026-08-04 already
+sub-pixel offset. Measured against `main` on a real screenshot, 2.2% of the
+frame changes by more than 8/255, about 5.4% of the device area, median delta
+25. Visually identical, not byte-identical. The distribution spec of 2026-08-04
+already
 accepts that a release may change the appearance of previously generated images
 on a re-run; this is an instance of that, and it gets a changelog line.
 
