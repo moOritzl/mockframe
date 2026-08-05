@@ -91,26 +91,21 @@ zoom factor `z`:
 ### Named targets
 
 `ZOOMS` goes in `scene.py` beside `PRESETS` and `BACKGROUNDS`, as another named
-parameter set with no logic. Each entry carries a rect **and a default output
-width**:
+parameter set with no logic:
 
     ZOOMS = {
-        "top":    dict(rect=(-0.05, -0.05, 1.05, 0.30), width=1400),
-        "bottom": dict(rect=(-0.05,  0.72, 1.05, 1.05), width=1400),
-        "corner": dict(rect=(-0.05, -0.06, 0.62, 0.22), width=900),
+        "top":    (-0.05, -0.05, 1.05, 0.30),
+        "bottom": (-0.05,  0.72, 1.05, 1.05),
     }
 
-The width belongs to the preset because framing and sharpness are coupled and
-cannot both be satisfied at a fixed output width. A corner shot displays a small
-part of the phone, so at `--width 1400` it is inherently ~3.6x however the rect
-is drawn. At 900 it lands at 2.34x under `tilt-hard` and 2.06x under
-`hero-left`. `top` and `bottom` show the full device width and are comfortable
-at 1400. An explicit `--width` always overrides.
+Both keep the full device width, so both land at native sharpness at the
+existing default `--width` of 1400. There is no per-preset width: an earlier
+draft gave each entry its own, which only existed to rescue a `corner` preset
+that is no longer shipped.
 
 **Each rect carries its own air.** An earlier prototype applied padding
 automatically to whichever edges touched the device outline. That rule was
-removed: it double-padded any rect that already included air, which is what
-pushed the phone off-centre in the first `corner` attempt. Explicit numbers,
+removed: it double-padded any rect that already included air. Explicit numbers,
 no implicit adjustment.
 
 ### Two-pass camera
@@ -122,9 +117,8 @@ a circular dependency between "where is the device" and "where is the camera".
 
 ### Sizing
 
-The rect sets the aspect ratio and the width sets the resolution; the height
-follows. Width resolution order: an explicit `--width`, then the zoom preset's
-own width, then 1400.
+The rect sets the aspect ratio and `--width` sets the resolution; the height
+follows.
 
 If `--height` is passed explicitly alongside a zoom, the rect expands about its
 centre until it matches that aspect — it never distorts, consistent with how
@@ -162,11 +156,13 @@ about half a 1400 px frame at zoom 1, so framing the full device width is
 already ~1.9x, which for this screenshot is essentially the native limit of
 2.00x.
 
-At their default widths `top` and `bottom` measure 1.93x and 1.92x, for upscale
-factors of 1.01 and 1.00 — right at native, by construction rather than by luck.
-`corner` at its default 900 runs 2.06x under `hero-left` and 2.34x under
-`tilt-hard`, for 1.08 and 1.22. The lever for a sharper close-up is a smaller
-`--width`, not a different rect, which is why the width sits in the preset.
+`top` and `bottom` measure 1.93x and 1.92x, for upscale factors of 1.01 and
+1.00 — right at native, by construction rather than by luck, because both keep
+the full device width.
+
+A tighter `--crop` will exceed that. The lever is a smaller `--width`, not a
+different rect: halving the width halves the zoom for the same framing. This is
+the one non-obvious relationship in the feature and it belongs in the skill.
 
 ### Zoom-dependent constants
 
@@ -212,53 +208,39 @@ identical, not byte-identical. The distribution spec of 2026-08-04 already
 accepts that a release may change the appearance of previously generated images
 on a re-run; this is an instance of that, and it gets a changelog line.
 
-## The reference perspective
-
-A reference image of a dramatic corner close-up prompted this work. It was
-supplied for its **perspective only**, not its colour treatment, and that
-perspective is reachable with two axes that already exist:
-
-    mockframe render shot.png --auto-device --zoom corner --preset tilt-hard
-
-`tilt-hard` supplies the steeper angle and more of the side rail; `corner`
-supplies the framing. Nothing new is required.
-
-An earlier draft of this spec proposed a `--style` axis bundling zoom, preset,
-background and finish, plus a coloured `--finish` override and an `ember`
-background with a repositionable gradient hotspot. All of that is dropped. Once
-the colour treatment was out of scope a style would have bundled exactly two
-existing flags, which does not justify a new concept in the CLI.
-
 ## Out of scope
+
+**Corner and island zoom presets.** Prototyped, rendered, and dropped on
+purpose. A corner shot shows the chassis and almost none of the screen, and
+mockframe exists to present an app screenshot. A close-up that crops away the
+app is a picture of a phone, which is not what the tool is for.
+
+This is the governing rule for any future `ZOOMS` entry: a named zoom has to
+show screen content worth reading. `--crop` remains available for anyone who
+wants a corner anyway, and pairs with `--preset tilt-hard` for a steeper angle.
 
 **Buttons on the rail.** `build_chassis` sweeps a single edge profile around
 the ring with no cutouts, so there is no volume rocker and no action button.
-On a left-rail corner close-up this is the most visible difference from the
-reference image. Adding them is real geometry work — per-station profile
-modulation or separate meshes — and is a separate piece of work.
+This only becomes visible in a tight shot of the rail, which is exactly the
+framing being dropped above, so nothing in scope depends on it. Adding them is
+real geometry work — per-station profile modulation or separate meshes.
 
-**`--finish`, `--style`, and a repositionable background hotspot.** See above.
-
-**An `island` zoom preset.** `--crop` covers it, and nothing yet requires it.
+**`--finish`, `--style`, and a repositionable background hotspot.** A reference
+image of a dramatic corner close-up prompted an earlier draft to propose a
+`--style` axis bundling zoom, preset, background and finish, plus a coloured
+finish override and an `ember` background. The reference turned out to be about
+perspective rather than colour, which left a style bundling two existing flags —
+not enough to justify a new concept in the CLI. With the corner framing dropped
+too, none of it has a consumer.
 
 **`--no-shadow`.** See Feature 1.
 
 ## Known characteristics
 
-A fixed `corner` rect composes slightly differently per camera preset. The glass
-corner sits at 0.201 of the full projected width under `hero-left` but 0.273
-under `tilt-hard`, so the phone sits a little further right at the steeper
-angle, and the zoom factor differs too (2.06x against 2.34x at the same width).
-Both framings work; they are not identical.
-
-Accepted rather than solved. Solving it would mean anchoring rects to glass-quad
-corners rather than to the silhouette, which is more machinery than the
-difference justifies.
-
-The band rule reduces but does not eliminate this. Because the phone is
-rotated, its leftmost and rightmost points within a band occur at different
-heights, so "centred" is only exact for the band's extremes, not optically
-perfect. On the rendered presets the residual is small enough not to read.
+Centring is exact for a band's horizontal extremes, not optically perfect.
+Because the phone is rotated, its leftmost and rightmost points within a band
+occur at different heights. On `top` and `bottom` the residual measures 2 px on
+a 1400 px frame, which does not read.
 
 ## Testing
 
@@ -274,13 +256,14 @@ perfect. On the rendered presets the residual is small enough not to read.
 
 - `crop_camera` against hand-computed values, including a rect with negative
   coordinates.
-- A known device corner lands at the pixel the math predicts in a zoomed render.
+- A known glass-quad vertex lands at the pixel the math predicts in a zoomed
+  render.
 - `ppm` clamps to native past the limit, and is exactly `9.0` at zoom 1.
 - The shadow padding is 0 at zoom 1 and non-zero for every named zoom.
 - Same arguments produce the same bytes.
 - An explicit `--height` alongside a zoom expands the rect rather than
   distorting: the rendered device keeps its aspect ratio.
-
+- `--crop` together with `--zoom` is rejected.
 - The band rule: for a rect whose `x` spans `-0.05..1.05`, the rendered device
   is horizontally centred. Measured on `top` and `bottom`, the left and right
   margins differ by 2 px on a 1400 px frame, so assert within about 4 px. This
@@ -292,23 +275,24 @@ perfect. On the rendered presets the residual is small enough not to read.
   imbalance where the device itself is off by 2. Render with the shadow
   suppressed, or threshold on the body alpha before compositing.
 
-  Only symmetric rects are centred. `corner` cuts through the phone at
-  `x = 0.62` and deliberately runs off the right edge, so it is not a valid
-  subject for this assertion.
-- Every `ZOOMS` entry resolves to a width, and an explicit `--width` beats it.
-- `--crop` together with `--zoom` is rejected.
+  The assertion only holds for rects that are symmetric in `x`. Both shipped
+  presets are; an asymmetric `--crop` deliberately runs off one edge and is not
+  a valid subject.
 
 `test_convergence.py` gains a case at a zoom, since close range is where
 silhouette faceting would appear if it ever did.
 
 ## Documentation
 
-`README.md` and `skills/mockframe/SKILL.md` gain the zoom section, including
-`--zoom corner --preset tilt-hard` as the worked example for a dramatic corner
-shot. The skill needs the sharpness relationship stated as a plain fact rather
-than a warning — that close-ups tighter than the whole phone want a smaller
-`--width`, which is why `corner` carries its own — because that is the
-non-obvious part a model driving the CLI cannot derive.
+`README.md` and `skills/mockframe/SKILL.md` gain the zoom section. Two things
+belong in the skill that a model driving the CLI cannot derive:
+
+- `top` and `bottom` are sharp at the default width, and a tighter `--crop`
+  wants a smaller `--width` to stay that way.
+- What the named zooms are *for*. `top` shows a navigation bar or a header,
+  `bottom` shows a tab bar or a primary action. If a request is really about the
+  hardware rather than the screen, mockframe is the wrong tool — which is the
+  same line the skill already draws around App Store slides.
 
 `ARCHITECTURE.md`: the render flowchart gains the two-pass camera and
 `crop_camera`. The module graph is unchanged, which is the point — `ZOOMS` is
